@@ -48,8 +48,8 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
 
 ## Private by default
 
-Whisper Tauri is built around an **offline-first** principle: no telemetry, no analytics, no cloud transcription, no external LLM API. After the initial model downloads, everything works fully offline. The only feature that contacts an external service is the opt-in Notion export — and only when you explicitly send a page.
+Whisper Tauri is built around an **offline-first** principle: no telemetry, no analytics, no cloud transcription, no external LLM API. After the initial downloads, including the small VAD model fetched by your first transcription, everything works fully offline. Your transcripts go to an external service only if you set up the opt-in Notion export and explicitly send a page.
 
 See [Privacy](/whisper-tauri/privacy/) for the complete list of network connections, and [Licenses](/whisper-tauri/licenses/) for third-party components.
 
-The interface is available in **Japanese and English**, following your system locale.
+The interface is available in **Japanese and English**.

@@ -28,9 +28,9 @@ It depends on what you download:
 | Whisper `large-v3-turbo` | ~1.6 GB |
 | LLM `gemma-4-e2b` (optional) | ~3.5 GB |
 | LLM `qwen3.5-4b` (optional) | ~2.7 GB |
-| FFmpeg + `llama-server` binaries | tens of MB |
+| FFmpeg + `llama-server` binaries | up to a few hundred MB, depending on the OS |
 
-A minimal setup (Whisper `small` + FFmpeg) is around 0.5 GB; a full setup with `large-v3-turbo` and an LLM is 3–5 GB. Models can be deleted from Settings at any time.
+A minimal setup (Whisper `small` + FFmpeg) is around 0.5 GB; a full setup with `large-v3-turbo` and an LLM is around 5 GB. Models can be deleted from Settings at any time.
 
 ### Which Whisper model should I choose?
 
@@ -44,7 +44,7 @@ Voice activity detection (Silero VAD). It detects silent sections and skips them
 
 ### Does the app work offline?
 
-Yes. After the initial downloads (models and binaries), transcription, recording, AI processing, and history all work fully offline. See [Privacy](/whisper-tauri/privacy/) for the complete list of network connections the app can make — each one is user-initiated.
+Yes. Run your first transcription with VAD on (the default) while online, because it downloads the small VAD model. After that and the other initial downloads (models and binaries), transcription, recording, AI processing, and history all work fully offline. See [Privacy](/whisper-tauri/privacy/) for the complete list of network connections the app can make — each one is user-initiated.
 
 ### Is my audio or text uploaded anywhere?
 
@@ -62,8 +62,8 @@ macOS (and other OSes) show a system permission prompt the first time you start 
 
 ### Which languages are supported?
 
-- **Interface**: Japanese and English, following your system locale (changeable in Settings).
-- **Audio**: auto-detection, or an explicit language (Japanese, English, Chinese, Korean, French, German, Spanish). Whisper itself supports many more languages via auto-detect.
+- **Interface**: Japanese (default) and English. Choose one in the setup wizard, or change it later in Settings.
+- **Audio**: auto-detection, or any of the languages Whisper supports.
 
 ### Where is my data stored?
 

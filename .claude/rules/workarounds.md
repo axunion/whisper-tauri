@@ -7,54 +7,28 @@ paths:
 
 # Known Issues & Workarounds
 
-## whisper-rs 0.15.1–0.16.0: `set_abort_callback_safe` UB Bug
+These look like needless complexity but are deliberate. Keep each one until its removal condition is met.
 
-Passing a closure directly to `set_abort_callback_safe` triggers undefined behavior because of a type mismatch in the FFI trampoline. The bug is still present in 0.16.0 source (`whisper_params.rs:621-655`): the trampoline is monomorphized as `trampoline::<F>`, but `user_data` points to a `Box<dyn FnMut() -> bool>`. By contrast, `set_progress_callback_safe` is correctly monomorphized as `trampoline::<Box<dyn FnMut(i32)>>` and is safe.
+## whisper-rs 0.15.1–0.16.0: `set_abort_callback_safe` is UB with a bare closure
 
-**Workaround** (`src-tauri/src/whisper/process.rs`):
+The FFI trampoline is monomorphized for the closure type while `user_data` points to a `Box<dyn FnMut() -> bool>`. `whisper/process.rs` boxes the closure as `Box<dyn FnMut() -> bool>` first so the types match. `set_progress_callback_safe` is not affected.
 
-```rust
-// NG: UB
-params.set_abort_callback_safe(move || token.is_cancelled());
+**Remove when** whisper-rs ships a fix.
 
-// OK: boxing into Box<dyn> aligns the trampoline type
-let abort_fn: Box<dyn FnMut() -> bool> = Box::new(move || token.is_cancelled());
-params.set_abort_callback_safe(abort_fn);
-```
+## whisper.cpp's built-in VAD ignores `vad_params`
 
-**Removal condition**: drop once whisper-rs ships a fixed release.
+With `enable_vad(true)` + `set_vad_params`, a threshold of 0.01 gave the same output as the default. `preprocess_with_vad()` therefore runs Silero VAD standalone via `WhisperVadContext` and maps timestamps back with `TimestampMap`. Moving back to the built-in integration loses all VAD control. Parameter values are explained in `tuning.md`.
 
-## whisper.cpp Built-in VAD Ignores `vad_params`
+**Remove when** the built-in path honors `vad_params`.
 
-The built-in VAD integration (`enable_vad(true)` + `set_vad_params` on `FullParams`) silently ignores the configured `vad_params` — setting threshold to 0.01 produced results identical to the default (verified experimentally, 2026-05).
+## CI: `SOURCE_DATE_EPOCH` turns off `GGML_NATIVE`
 
-**Workaround** (`src-tauri/src/whisper/process.rs`): run Silero VAD standalone via `WhisperVadContext` in `preprocess_with_vad()` — extract speech segments, concatenate, feed the result to whisper, and map timestamps back to the original timeline via `TimestampMap`. Do not "simplify" this back to the built-in integration: it looks cleaner but regresses to having no effective VAD control. Parameter values and their rationale live in `tuning.md`.
+`GGML_NATIVE=ON` (the default) fails to compile on CI runners. Setting `SOURCE_DATE_EPOCH` makes ggml turn it off; setting `GGML_NATIVE=OFF` directly, by environment variable or `CFLAGS`, doesn't work because of cmake-rs limitations.
 
-**Removal condition**: whisper.cpp / whisper-rs honors `vad_params` in the built-in integration path.
+## tauri-action 0.5: Apple env vars trigger codesign even when empty
 
-## CI Build: GGML_NATIVE and SOURCE_DATE_EPOCH
+If `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, or `APPLE_SIGNING_IDENTITY` is present on the step, even as an empty string, the action runs `security import` and the macOS build fails with `SecKeychainItemImport: One or more parameters passed to a function were not valid`. `release.yml` sets none of them, because ad-hoc signing is configured in `tauri.conf.json`.
 
-On CI runners, `GGML_NATIVE=ON` (the default) enables newer instruction sets and produces compile errors.
+When Developer ID signing is introduced, add them only to the "Build and release" step. Keep "Build only" a separate step; a conditional `${{ ... || '' }}` value still counts as present. A `build-only` run doesn't use the release step, so it can't catch this failure.
 
-**Workaround** (`.github/workflows/ci.yml` and `release.yml`): set the `SOURCE_DATE_EPOCH` environment variable — ggml then forces `GGML_NATIVE=OFF` internally.
-
-**Note**: setting `GGML_NATIVE=OFF` directly via environment variable or `CFLAGS` does not work due to cmake-rs limitations. Local builds can stay on the defaults.
-
-## tauri-action 0.5: codesign Auto-Trigger on macOS
-
-`tauri-apps/tauri-action@v0.5` runs the macOS codesign path whenever any of `APPLE_CERTIFICATE` / `APPLE_CERTIFICATE_PASSWORD` / `APPLE_SIGNING_IDENTITY` is *present* on the step env — empty strings count as present. This makes "merge build-only and build+release into one step via conditional env values" structurally impossible: an expression like
-
-```yaml
-APPLE_CERTIFICATE: ${{ env.IS_RELEASE == 'true' && secrets.APPLE_CERTIFICATE || '' }}
-```
-
-still produces an env var, the action invokes `security import` on an empty payload, and the run fails with:
-
-```
-security: SecKeychainItemImport: One or more parameters passed to a function were not valid.
-failed to bundle project failed codesign application
-```
-
-**Implication** (`.github/workflows/release.yml`): keep two `tauri-apps/tauri-action` steps — one for `build-only` with `env: { GITHUB_TOKEN }`, one for `build and release` with the Apple env vars. Do not try to collapse them with `${{ ... || '' }}` env patterns; that was attempted and reverted (see `c906d97` → `f4fee36`).
-
-**Removal condition**: a future tauri-action release adds an explicit `skipCodesign` / `--no-codesign` option, or starts treating empty env values as "skip codesign."
+**Remove when** tauri-action treats empty values as "skip codesign".
