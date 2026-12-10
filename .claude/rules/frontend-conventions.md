@@ -6,6 +6,7 @@ paths:
   - "src/lib/**"
   - "src/i18n/**"
   - "src/styles/**"
+  - "src/index.css"
 ---
 
 # Frontend Conventions
@@ -19,7 +20,8 @@ paths:
 
 Every user-visible string goes through `t()`, including `aria-label`, `title`, and `placeholder`. Remove keys that become unused. Japanese is the master; translate the other locales from it.
 
-- **Japanese**: です/ます調 for descriptions and confirmations, bare form for buttons and short labels. Completion toasts end in 「〜しました」; destructive confirmations read 「〜されます。この操作は取り消せません。」
+- **Japanese**: です/ます調 for descriptions and confirmations, bare form for buttons and short labels. Completion toasts end in 「〜しました」; destructive confirmations end in 「この操作は取り消せません。」
+- Use one term per concept (「削除」, not a mix with 「消去」).
 - **English**: Title Case for buttons and headings, sentence case for descriptions and notifications.
 
 ## Styling
@@ -29,6 +31,7 @@ Every user-visible string goes through `t()`, including `aria-label`, `title`, a
 
 ## Components
 
+- Forward props with `splitProps`, not spread.
 - **No `<h1>`–`<h6>` for UI labels**: use divs and `CardTitle`. This is a desktop app with no SEO benefit; headings are only for long-form content.
 - **Uniform card height**: give `Card` a fixed height and let an inner `flex-1` layout drive sizing. Don't switch pixel heights on conditional branches.
 - **Label + trailing control rows**: use `SectionRow`. The `Card` is the only border; don't nest bordered panels inside it.

@@ -29,6 +29,6 @@ With `enable_vad(true)` + `set_vad_params`, a threshold of 0.01 gave the same ou
 
 If `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, or `APPLE_SIGNING_IDENTITY` is present on the step, even as an empty string, the action runs `security import` and the macOS build fails with `SecKeychainItemImport: One or more parameters passed to a function were not valid`. `release.yml` sets none of them, because ad-hoc signing is configured in `tauri.conf.json`.
 
-When Developer ID signing is introduced, add them only to the "Build and release" step. Keep "Build only" a separate step; a conditional `${{ ... || '' }}` value still counts as present.
+When Developer ID signing is introduced, add them only to the "Build and release" step. Keep "Build only" a separate step; a conditional `${{ ... || '' }}` value still counts as present. A `build-only` run doesn't use the release step, so it can't catch this failure.
 
 **Remove when** tauri-action treats empty values as "skip codesign".

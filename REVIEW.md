@@ -7,7 +7,11 @@ incorrect logic, a Rust IPC change without the regenerated
 src/bindings.ts, an error variant mapped to the wrong ErrorCode (frontend
 shows the wrong message or hides the retry),
 plugin calls not covered by capabilities/default.json (silent fail),
-and Notion token leakage into logs/errors/IPC payloads.
+and Notion token leakage into logs, errors, or IPC payloads other than the
+Notion settings and connection-test commands.
+
+For a reviewer that reports Blocking and Non-blocking lists, Important means
+Blocking and Nit means Non-blocking.
 
 ## Always check
 
@@ -17,7 +21,7 @@ and Notion token leakage into logs/errors/IPC payloads.
 - The frontend calls the backend through commands.* / events.*, not invoke() / listen()
 - New UI strings go through t() and exist in ALL locales (ja and en)
 - New @tauri-apps/plugin-* calls have capabilities entries
-- No unwrap()/expect() outside #[cfg(test)]
+- No unwrap()/expect() outside #[cfg(test)] without an explicit #[allow] and a reason
 - reqwest URLs are built with Url::parse + query_pairs_mut, not format!
 - SQL uses ? parameter binding, never string concatenation
 - Child-process arguments use Command::arg array form, never shell strings
@@ -25,7 +29,7 @@ and Notion token leakage into logs/errors/IPC payloads.
 
 ## Do not report
 
-- src/components/ui/** (vendored solid-ui copy-paste code)
+- Style or conventions in the vendored solid-ui primitives under src/components/ui/ (Button, Card, Select, Tabs, ...). The app's own components there (SectionRow, FfmpegControl, WhisperModelList, ...) are reviewed normally
 - pnpm-lock.yaml, src/bindings.ts and generated files under src-tauri/gen/
 - Plaintext Notion token storage in settings.json (intentional decision)
 - Whisper/VAD parameter values (tuning policy lives in .claude/rules/tuning.md)
