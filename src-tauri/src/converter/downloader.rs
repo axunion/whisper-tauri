@@ -7,12 +7,14 @@ use super::error::ConverterError;
 const FFMPEG_MACOS_VERSION: &str = "8.1";
 
 /// Pinned `FFmpeg` autobuild release tag for Windows/Linux (`BtbN/FFmpeg-Builds`).
+///
+/// Must be a month-end build: `BtbN` deletes the daily ones after about two weeks.
 #[cfg(not(target_os = "macos"))]
-const FFMPEG_BTBN_TAG: &str = "autobuild-2026-03-26-13-16";
+const FFMPEG_BTBN_TAG: &str = "autobuild-2026-11-30-12-45";
 
 /// Pinned `FFmpeg` build identifier for the `BtbN` autobuild (appears in asset filenames).
 #[cfg(not(target_os = "macos"))]
-const FFMPEG_BTBN_BUILD_ID: &str = "N-123625-gfd9f1e9c52";
+const FFMPEG_BTBN_BUILD_ID: &str = "N-129410-g7deb6639f9";
 
 /// Returns the platform-specific ffmpeg binary filename.
 const fn ffmpeg_binary_name() -> &'static str {
@@ -459,6 +461,27 @@ mod tests {
     #[test]
     fn linux_uses_tar_xz_format() {
         assert_eq!(get_archive_format(), ArchiveFormat::TarXz);
+    }
+
+    /// `BtbN` deletes daily builds after about two weeks and keeps only the last
+    /// one of each month, so any other pin soon stops downloading.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn btbn_pin_is_a_month_end_build() {
+        let date: Vec<u32> = FFMPEG_BTBN_TAG
+            .trim_start_matches("autobuild-")
+            .split('-')
+            .take(3)
+            .map(|part| part.parse().expect("numeric date part"))
+            .collect();
+        let (year, month, day) = (date[0], date[1], date[2]);
+        let last_day = match month {
+            2 if year.is_multiple_of(4) => 29,
+            2 => 28,
+            4 | 6 | 9 | 11 => 30,
+            _ => 31,
+        };
+        assert_eq!(day, last_day, "{FFMPEG_BTBN_TAG} is not a month-end build");
     }
 
     /// Creates a zip archive containing a file at `entry_path` with the given content.
