@@ -48,7 +48,7 @@ These components are downloaded into the app's data directory on first use, not 
 
 | Component | Source | Purpose |
 | --- | --- | --- |
-| **FFmpeg** (LGPL) | [evermeet.cx](https://evermeet.cx/ffmpeg/) (macOS), [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) (Windows / Linux) | Decoding non-WAV inputs and resampling to Whisper's 16 kHz mono PCM format |
+| **FFmpeg** (GPL on macOS, LGPL on Windows / Linux) | [evermeet.cx](https://evermeet.cx/ffmpeg/) (macOS), [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) (Windows / Linux) | Decoding non-WAV inputs and resampling to Whisper's 16 kHz mono PCM format |
 | **`llama-server`** (MIT) | [`ggml-org/llama.cpp` releases](https://github.com/ggml-org/llama.cpp/releases) — pinned at `b9950` | Local LLM inference HTTP server, managed as a child process (started on demand, stopped on app exit) |
 | **Whisper models** (MIT) | [`ggerganov/whisper.cpp` on Hugging Face](https://huggingface.co/ggerganov/whisper.cpp) | GGML format (`.bin`), user-selectable size |
 | **Silero VAD** | [`ggml-org/whisper-vad` on Hugging Face](https://huggingface.co/ggml-org/whisper-vad) | Voice activity detection for skipping silence |
@@ -139,7 +139,7 @@ This project is licensed under the MIT License (see `package.json`).
 Bundled and downloaded third-party components retain their respective licenses:
 
 - **whisper.cpp / whisper-rs / llama.cpp**: MIT
-- **FFmpeg**: LGPL — distributed binaries from evermeet.cx and BtbN are LGPL builds
+- **FFmpeg**: GPL-3.0-or-later for the macOS build from evermeet.cx, LGPL for the Windows / Linux builds from BtbN
 - **Whisper models** (OpenAI): MIT
 - **Tauri / SolidJS / Tailwind**: MIT
 - **Silero VAD**, **Gemma**, **Qwen**: subject to their upstream licenses — review terms before redistribution or commercial use

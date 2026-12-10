@@ -41,6 +41,4 @@ ffmpeg、llama-server、LLM モデル (GGUF) の pin を手動で更新する手
 
 ## ffmpeg のライセンス
 
-BtbN からは LGPL ビルドを使う。音声の変換に GPL のコーデックは要らない。
-
-**未解決**: macOS 用の evermeet.cx のビルドは `--enable-gpl` と `--enable-libx264` 付きの GPL ビルドで、README と `docs/src/content/docs/licenses.md` の LGPL という記載と合っていない。
+音声の変換に GPL のコーデックは要らないので、BtbN からは LGPL ビルドを使う。macOS 用の evermeet.cx は GPL ビルド (`--enable-gpl --enable-version3`) しかない。更新時に `ffmpeg -version` でビルドフラグを確認し、変わっていたら README と `docs/src/content/docs/licenses.md` を直す。

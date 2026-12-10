@@ -8,7 +8,7 @@ Whisper Tauri bundles no third-party binaries or model weights inside the app it
 
 | Component | Role | License | Source |
 | --- | --- | --- | --- |
-| FFmpeg (LGPL build) | Audio format conversion to WAV | [LGPL-2.1-or-later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) | [ffmpeg.org](https://ffmpeg.org/) · macOS build: [evermeet.cx](https://evermeet.cx/ffmpeg/) · Windows/Linux build: [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
+| FFmpeg | Audio format conversion to WAV | macOS build: [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html) · Windows/Linux build: LGPL (see below) | [ffmpeg.org](https://ffmpeg.org/) · macOS build: [evermeet.cx](https://evermeet.cx/ffmpeg/) · Windows/Linux build: [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
 | llama.cpp (`llama-server`) | Local LLM inference server | [MIT](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) |
 | whisper.cpp (via [whisper-rs](https://github.com/tazz4843/whisper-rs)) | Speech-to-text engine | [MIT](https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE) | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) |
 | Silero VAD model | Voice activity detection | [MIT](https://github.com/snakers4/silero-vad/blob/master/LICENSE) | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) |
@@ -16,11 +16,16 @@ Whisper Tauri bundles no third-party binaries or model weights inside the app it
 | Gemma models | LLM weights | [Apache-2.0](https://ai.google.dev/gemma/docs/gemma_4_license) | [Hugging Face](https://huggingface.co/) |
 | Qwen models | LLM weights | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face](https://huggingface.co/) |
 
-## FFmpeg (LGPL)
+## FFmpeg
 
-Whisper Tauri uses an unmodified LGPL build of FFmpeg (without the GPL-licensed `x264` / `x265` / `fdk-aac` encoders, which are not needed for converting audio to WAV). FFmpeg is not statically linked into the app: it is downloaded as a separate executable and invoked as a child process.
+Whisper Tauri uses unmodified prebuilt FFmpeg binaries, and their license depends on the platform:
 
-The complete corresponding source for the FFmpeg builds is available from [ffmpeg.org](https://ffmpeg.org/download.html), and the exact prebuilt binaries the app downloads come from [evermeet.cx](https://evermeet.cx/ffmpeg/) (macOS) and [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) (Windows / Linux). The full text of the license is available at the [LGPL-2.1 link](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) above.
+- **macOS**: the evermeet.cx build includes GPL components such as `x264` and `x265`, so it is licensed under the [GPL, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html).
+- **Windows / Linux**: the BtbN build is the LGPL variant, without those components.
+
+Whisper Tauri only uses FFmpeg to convert audio to WAV, which needs none of the GPL components. FFmpeg is not statically linked into the app: it is downloaded as a separate executable and invoked as a child process.
+
+FFmpeg's own source code is available from [ffmpeg.org](https://ffmpeg.org/download.html), and the exact prebuilt binaries the app downloads come from [evermeet.cx](https://evermeet.cx/ffmpeg/) (macOS) and [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) (Windows / Linux). See [FFmpeg's license page](https://ffmpeg.org/legal.html) for details on both licenses.
 
 ## Scope
 
