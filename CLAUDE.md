@@ -4,6 +4,11 @@
 
 Whisper Tauri — a local audio transcription desktop app. Whisper models run entirely on-device; no audio data is sent to external services.
 
+## Checks
+
+- Frontend: `pnpm check` (Biome + `tsc`), `pnpm test:run`
+- Backend, in `src-tauri/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
+
 ## Testing
 
 Two kinds of checking stay separate here, and only one of them is automatable:

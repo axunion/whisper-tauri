@@ -8,7 +8,7 @@
 `/release [version]` スキルが以下を一気通貫で自動化する。手動で行う場合も同じ順序。
 
 1. **バージョン整合**: `package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` の 3 ファイルのバージョンを一致させる (`Cargo.lock` の追従も忘れない)
-2. **Preflight**: working tree が clean であること、`/verify all` が green であることを確認
+2. **Preflight**: working tree が clean であること、`CLAUDE.md` の Checks がすべて green であることを確認
 3. **リリースノート案**: 前回タグ以降のコミットログから草稿を作る
 4. **タグ作成 & push**: `v*` タグの push が `release.yml` をトリガーする (workflow_dispatch でも起動可)
 5. **CI 監視**: 3 プラットフォーム (macOS / Windows / Linux) のマトリクスビルドを見届ける。成果物は draft release にアップロードされる (`releaseDraft: true`)
