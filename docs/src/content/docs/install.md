@@ -30,7 +30,7 @@ The approval is simpler on older versions:
 
 ## Windows
 
-1. Download the latest `Whisper Tauri_<version>_x64-setup.exe` from the [Releases](https://github.com/axunion/whisper-tauri/releases) page.
+1. Download the latest `Whisper.Tauri_<version>_x64-setup.exe` from the [Releases](https://github.com/axunion/whisper-tauri/releases) page.
 2. Double-click to run.
 3. Windows Defender SmartScreen will likely warn "Microsoft Defender SmartScreen prevented an unrecognized app from starting." This is expected — the build is unsigned. Click **More info** → **Run anyway**.
 4. Follow the installer prompts to complete installation.
@@ -43,7 +43,7 @@ Two formats are provided. Use whichever fits your distribution.
 ### Debian / Ubuntu (`.deb`)
 
 ```bash
-sudo dpkg -i whisper-tauri_<version>_amd64.deb
+sudo dpkg -i Whisper.Tauri_<version>_amd64.deb
 sudo apt-get install -f   # resolve any missing dependencies
 ```
 
@@ -54,8 +54,8 @@ Whisper Tauri appears in the application menu after install.
 The AppImage requires no system installation.
 
 ```bash
-chmod +x whisper-tauri_<version>_amd64.AppImage
-./whisper-tauri_<version>_amd64.AppImage
+chmod +x Whisper.Tauri_<version>_amd64.AppImage
+./Whisper.Tauri_<version>_amd64.AppImage
 ```
 
 If your distribution does not provide GLib/GTK/WebKit2GTK runtimes, install them via your package manager (Tauri 2 targets `webkit2gtk-4.1`).
@@ -65,7 +65,7 @@ If your distribution does not provide GLib/GTK/WebKit2GTK runtimes, install them
 Updating is simply installing the new version over the old one — no uninstall needed.
 
 - **macOS**: download the new zip and run `Install.command` again. It replaces the app in `/Applications`. macOS asks you to approve the newly downloaded script once, with the same steps as the first install.
-- **Windows**: run the new `Whisper Tauri_<version>_x64-setup.exe`. It installs over the existing version.
+- **Windows**: run the new `Whisper.Tauri_<version>_x64-setup.exe`. It installs over the existing version.
 - **Linux**: install the new `.deb` with `sudo dpkg -i`, or replace the old `.AppImage` file with the new one.
 
 Your settings, history, and downloaded models live in a separate data directory (see [Uninstall](#uninstall) for paths) and are never touched by an update.
