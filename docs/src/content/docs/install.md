@@ -70,7 +70,7 @@ Updating is simply installing the new version over the old one — no uninstall 
 
 Your settings, history, and downloaded models live in a separate data directory (see [Uninstall](#uninstall) for paths) and are never touched by an update.
 
-New versions are published on the [Releases](https://github.com/axunion/whisper-tauri/releases) page. You can also check from within the app: **Settings** → **App Updates** → **Check for Updates**. To get notified automatically, use GitHub **Watch** → **Custom** → **Releases** on the repository, or subscribe to the [releases.atom](https://github.com/axunion/whisper-tauri/releases.atom) feed with any RSS reader.
+New versions are published on the [Releases](https://github.com/axunion/whisper-tauri/releases) page. You can also check from within the app: **Settings** → **App Updates** → **Check Now**. To get notified automatically, use GitHub **Watch** → **Custom** → **Releases** on the repository, or subscribe to the [releases.atom](https://github.com/axunion/whisper-tauri/releases.atom) feed with any RSS reader.
 
 ## Uninstall
 

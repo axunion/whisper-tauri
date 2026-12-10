@@ -2,7 +2,7 @@
 title: Licenses and credits
 ---
 
-Whisper Tauri bundles no third-party binaries or model weights inside the app itself. Instead, the components below are downloaded on demand — during onboarding or the first time you use a feature — and stored in the app's local data directory. This page lists each redistributed component, its license, and where it comes from.
+Whisper Tauri bundles no third-party binaries or model weights inside the app itself. Apart from whisper.cpp, which is compiled into the app, the components below are downloaded on demand — during onboarding or the first time you use a feature — and stored in the app's local data directory. This page lists each redistributed component, its license, and where it comes from.
 
 ## Third-party components
 
@@ -29,4 +29,4 @@ FFmpeg's own source code is available from [ffmpeg.org](https://ffmpeg.org/downl
 
 ## Scope
 
-This page covers only the third-party binaries and model weights that Whisper Tauri redistributes or downloads on your behalf. The open-source libraries compiled into the application from source (for example Tauri, SolidJS, and the Rust and TypeScript dependency trees) are ordinary build-time dependencies, not redistributed artifacts, and are governed by their own licenses in their respective repositories.
+This page covers only the third-party binaries and model weights that Whisper Tauri redistributes or downloads on your behalf. Apart from whisper.cpp, the open-source libraries compiled into the application from source (for example Tauri, SolidJS, and the Rust and TypeScript dependency trees) are ordinary build-time dependencies, not redistributed artifacts, and are governed by their own licenses in their respective repositories.

@@ -19,7 +19,7 @@
 
 Apple Developer Program には加入しておらず、未署名で配布している。
 
-- **`Install.command` の zip だけを配る**: macOS 15 で「右クリック → 開く」が廃止され、未署名の初回起動には「このまま開く」の操作が必要になった。`Install.command` なら承認はダウンロードごとに 1 回で済む。`.dmg` は経路が分かれて案内が複雑になるため作らない
+- **`Install.command` の zip を案内する**: macOS 15 で「右クリック → 開く」が廃止され、未署名の初回起動には「このまま開く」の操作が必要になった。`Install.command` なら承認はダウンロードごとに 1 回で済む。`.dmg` は経路が分かれて案内が複雑になるため作らない。リリースには tauri-action が上げる `.app.tar.gz` も並ぶが、案内はしない。手順を変えるときは `install.md` と `release.yml` の `releaseBody` を揃える
 - **ad-hoc 署名 (`signingIdentity: "-"`)**: `.app` を直接開いたとき、復旧できない「壊れています」ではなく、「このまま開く」で進める警告になる
 - **マイクの entitlement**: 署名で hardened runtime が有効になるため、`Entitlements.plist` の `com.apple.security.device.audio-input` がないと録音できない。署名まわりを変えたら `/smoke` で録音を確認する
 - **Homebrew は使わない**: 公式 Tap が未署名の cask を排除する方針のため
@@ -27,4 +27,4 @@ Apple Developer Program には加入しておらず、未署名で配布して�
 
 ## ドキュメントサイト
 
-`docs/` (Astro Starlight) は、main への push で `docs.yml` が GitHub Pages にデプロイする。`pnpm docs:build` はリンク切れも検査する。新しいリポジトリでは Settings → Pages → Source を GitHub Actions にする必要がある。
+`docs/` (Astro Starlight) は、`docs/` の変更を main に push すると `docs.yml` が GitHub Pages にデプロイする。`pnpm docs:build` はリンク切れも検査する。新しいリポジトリでは Settings → Pages → Source を GitHub Actions にする必要がある。

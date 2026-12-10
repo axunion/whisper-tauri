@@ -30,7 +30,7 @@ Anything you skip can be downloaded later from **Settings**. The dashboard shows
 4. Leave **VAD** enabled to skip silent sections — it can shorten processing considerably.
 5. Click **Start Transcription**. Non-WAV files are converted with FFmpeg first, then transcribed with a progress bar and remaining-time estimate. You can cancel at any time.
 
-When it finishes, the result opens automatically and is saved to **History**.
+When it finishes, the result is saved to **History** and opens automatically. You can also select several files at once; they are transcribed one after another, and you find the results in **History**.
 
 ## 4. Record from the microphone
 
@@ -55,7 +55,7 @@ The toolbar in the top-right corner offers:
 - **Save** — export the current tab: Plain Text (`.txt`), Markdown with timestamps (`.md`), Subtitles (`.srt`), Web Subtitles (`.vtt`), or JSON data (`.json`).
 - **Copy** — copy the current tab's content to the clipboard.
 
-Click the file name to edit the entry's title.
+To rename an entry, open it in **History** and click the pencil icon next to its title.
 
 ## 6. AI text processing
 
@@ -91,10 +91,11 @@ The token is stored only on your device. See [Privacy](/whisper-tauri/privacy/#t
 
 The **Settings** page covers everything else:
 
-- **General** — interface language, theme, VAD default, and **App Updates**: click **Check Now** to compare your version against the latest GitHub release. The app never checks automatically.
+- **General** — interface language, theme, VAD default, completion notifications, and **App Updates**: click **Check Now** to compare your version against the latest GitHub release. The app never checks automatically.
 - **Audio Model Management** — download or delete Whisper models.
 - **Language Model Management** — download or delete AI models and the inference server.
 - **Tool Management** — manage the FFmpeg binary.
 - **Notion Integration** — as described above.
+- **Data** — see how much space recordings use, and delete recordings or the whole history.
 
 Updating the app itself is a manual download — see [Updating](/whisper-tauri/install/#updating).

@@ -12,13 +12,13 @@ A privacy-first desktop app for local audio transcription. All inference runs on
 - **AI text post-processing** via local LLM — summarization, transcript cleanup, automatic title generation
 - **History management** with full-text search, AI-content reuse, and export
 - **Notion export** — send transcripts or AI-generated text to a Notion database as new pages, using your own integration token
-- **Internationalization** (Japanese / English) with system locale detection
+- **Internationalization** — Japanese (default) and English
 
 ## Privacy & Architecture
 
 Whisper Tauri is designed around an **offline-first** principle: there is no telemetry, no cloud transcription, no external LLM API. Beyond the optional features below, the only network traffic is one-time downloads of the Whisper / VAD / LLM model files and supporting binaries (FFmpeg, `llama-server`).
 
-After initial setup, the app runs fully offline. Only two optional features contact an external service, and only when the user asks: **Notion export**, using the user's own integration token stored locally on the device, and the manual **Check for updates** button, which asks GitHub for the latest version.
+After the initial downloads and the first transcription with VAD on (which fetches the VAD model), the app runs fully offline. Only two optional features contact an external service, and only when the user asks: **Notion export**, using the user's own integration token stored locally on the device, and the manual update check in Settings, which asks GitHub for the latest version.
 
 See **[the Privacy page](https://axunion.github.io/whisper-tauri/privacy/)** for the complete list of network endpoints and the data-handling policy.
 
@@ -36,7 +36,7 @@ See **[the Privacy page](https://axunion.github.io/whisper-tauri/privacy/)** for
 - [Tauri 2](https://tauri.app/) for the application shell and IPC
 - [whisper-rs](https://crates.io/crates/whisper-rs) `0.16` — bindings to `whisper.cpp`, with the `metal` feature enabled on macOS
 - [cpal](https://crates.io/crates/cpal) for cross-platform microphone capture
-- [Symphonia](https://crates.io/crates/symphonia) for audio decoding (MP3, FLAC, OGG, AAC, ISO/MP4, MKV, WAV)
+- [Symphonia](https://crates.io/crates/symphonia) for reading audio duration
 - [rusqlite](https://crates.io/crates/rusqlite) (`bundled-full`) for the local history database
 - [tokio](https://tokio.rs/), [reqwest](https://crates.io/crates/reqwest), [thiserror](https://crates.io/crates/thiserror)
 
@@ -93,7 +93,7 @@ pnpm fix                # Biome auto-fix
 pnpm typecheck          # tsc --noEmit (standalone)
 
 cargo test --manifest-path src-tauri/Cargo.toml
-cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo fmt   --manifest-path src-tauri/Cargo.toml
 ```
 
@@ -108,7 +108,7 @@ src/                       # SolidJS frontend
 ├── primitives/            # State management primitives (signals / stores)
 ├── i18n/                  # ja / en dictionaries
 ├── lib/                   # Utilities
-└── types/                 # Shared TypeScript types (mirroring Rust serde shapes)
+└── types/                 # Shared TypeScript types (re-exported from the generated bindings.ts)
 
 src-tauri/                 # Rust backend
 └── src/
@@ -119,8 +119,10 @@ src-tauri/                 # Rust backend
     ├── text_processing/   # llama-server lifecycle and LLM inference
     ├── whisper/           # Transcription with whisper-rs (+ Silero VAD)
     ├── download.rs        # Shared download helper
+    ├── mirrors.rs         # Download source overrides
     ├── paths.rs           # App data path helpers
-    └── settings.rs        # Shared settings-store helpers
+    ├── settings.rs        # Shared settings-store helpers
+    └── update.rs          # Manual update check
 
 docs/                      # Public documentation site (Astro Starlight, English, GitHub Pages source)
 spec/                      # Internal development & specification docs (Japanese)
@@ -128,7 +130,7 @@ spec/                      # Internal development & specification docs (Japanese
 
 ## Platform Support
 
-- **macOS**: Apple Silicon, macOS 10.15 (Catalina) or later. Whisper inference uses Metal.
+- **macOS**: Apple Silicon. Whisper inference uses Metal.
 - **Windows**: x64. CPU inference.
 - **Linux**: x64. CPU inference.
 
@@ -142,4 +144,7 @@ Bundled and downloaded third-party components retain their respective licenses:
 - **FFmpeg**: GPL-3.0-or-later for the macOS build from evermeet.cx, LGPL for the Windows / Linux builds from BtbN
 - **Whisper models** (OpenAI): MIT
 - **Tauri / SolidJS / Tailwind**: MIT
-- **Silero VAD**, **Gemma**, **Qwen**: subject to their upstream licenses — review terms before redistribution or commercial use
+- **Silero VAD**: MIT
+- **Gemma 4**, **Qwen3.5**: Apache 2.0
+
+See the [Licenses page](https://axunion.github.io/whisper-tauri/licenses/) for sources and details.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Clear accumulated development cruft for whisper-tauri (macOS only).
 #
-# Targets only state the app UI CANNOT remove: retired Whisper models,
-# orphaned recordings, and OS/WebView caches. State the UI already manages
+# Targets retired Whisper models and OS/WebView caches, which the app UI
+# cannot remove, and untranscribed recordings. State the UI already manages
 # (current models, binaries, history, settings) is intentionally out of
 # scope — delete those in-app.
 #
@@ -48,10 +48,9 @@ usage() {
 Usage: scripts/dev-reset.sh [options]
 
 Clear accumulated development cruft for whisper-tauri (macOS).
-Only targets state the app UI cannot remove. With no flags, clears all
-three default targets:
+With no flags, clears all three default targets:
   --stale-models  Retired Whisper models in models/ (ggml-medium.bin, ggml-large-v3.bin)
-  --recordings    Orphaned recordings in recordings/
+  --recordings    Untranscribed recordings in recordings/ (also in Settings > Data)
   --cache         OS + WebView caches (Caches/, WebKit/)
 
 Opt-in (not part of the default run):

@@ -7,7 +7,7 @@ ffmpeg、llama-server、LLM モデル (GGUF) の pin を手動で更新する手
 - **アプリ内では自動更新しない**。ローカル LLM は気づきにくい回帰の影響が大きい
 - メジャーリリースに合わせて更新し、新しい版の採用は 1〜2 サイクル待つ。llama.cpp の細かい `b<N>` リリースは飛ばす
 - 脆弱性の修正はこのペースより優先する
-- SHA256 の検証は見送っている。取得元ごとにハッシュを集める手間に見合わず、https とホスト許可リストで足りると判断した。改ざん事案が出たら見直す
+- SHA256 の検証は見送っている。取得元ごとにハッシュを集める手間に見合わず、https と取得元のホスト許可リストで足りると判断した。ただし許可リストはリダイレクト先には及ばない ([settings.md](settings.md))。改ざん事案が出たら見直す
 
 ## 更新手順
 
@@ -17,11 +17,14 @@ ffmpeg、llama-server、LLM モデル (GGUF) の pin を手動で更新する手
    | 対象 | 場所 | 取得元 |
    |---|---|---|
    | ffmpeg (macOS) | `converter/downloader.rs` | <https://evermeet.cx/ffmpeg/> |
-   | ffmpeg (Windows / Linux) | 同上 | <https://github.com/BtbN/FFmpeg-Builds/releases> の `autobuild-*` タグにある `*-lgpl` |
+   | ffmpeg (Windows / Linux) | 同上 | <https://github.com/BtbN/FFmpeg-Builds/releases> の月末の `autobuild-*` タグにある `*-lgpl` |
    | llama-server | `text_processing/models.rs` | <https://github.com/ggml-org/llama.cpp/releases> |
    | GGUF モデル | 同上 | Hugging Face。サンプリング値は model card から転記する |
 
-3. モデルを増減したら、i18n の `models.text.<id>` と README のモデル表も更新する。llama-server のバージョンは README にも書かれている
+   - **BtbN の日次ビルドは約 2 週間で削除される**。長く残る月末のビルドを選び、それが消える前に pin を更新する。消えると Windows / Linux で ffmpeg を取得できなくなる
+   - evermeet.cx は 7.x から 8.x で URL の構成が変わった。メジャー更新では URL の組み立ても確認する
+
+3. モデルを増減したら、i18n の `models.text` と `src/lib/modelDescription.ts` の対応表、README と `docs/` (`faq.md` の容量表など) の記載も更新する。llama-server のバージョンは README にも書かれている
 4. llama-server は CLI フラグが変わりやすい。`text_processing/server.rs` のフラグが新しい版でも有効か確認する
 5. アプリで再ダウンロードする。`bin/` のバージョンマーカーが古ければ再取得の対象になる
 6. 実機で確認する
@@ -36,7 +39,7 @@ ffmpeg、llama-server、LLM モデル (GGUF) の pin を手動で更新する手
 
 廃止したモデルのファイルは UI から削除できなくなる。
 
-- Whisper モデル: `scripts/dev-reset.sh` の `STALE_WHISPER_MODELS` に追記する
+- Whisper モデル: `scripts/dev-reset.sh` の `STALE_WHISPER_MODELS` と使い方の表示に追記する
 - GGUF モデル: スクリプトは `text-models/` に対応していないので、リストと削除処理を追加する
 
 ## ffmpeg のライセンス
