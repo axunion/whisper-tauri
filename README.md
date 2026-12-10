@@ -16,9 +16,9 @@ A privacy-first desktop app for local audio transcription. All inference runs on
 
 ## Privacy & Architecture
 
-Whisper Tauri is designed around an **offline-first** principle: there is no telemetry, no cloud transcription, no external LLM API. The only network traffic is one-time downloads of the Whisper / VAD / LLM model files and supporting binaries (FFmpeg, `llama-server`).
+Whisper Tauri is designed around an **offline-first** principle: there is no telemetry, no cloud transcription, no external LLM API. Beyond the optional features below, the only network traffic is one-time downloads of the Whisper / VAD / LLM model files and supporting binaries (FFmpeg, `llama-server`).
 
-After initial setup, the app runs fully offline. The optional **Notion export** is the only feature that contacts an external service — and it only does so when the user explicitly clicks "Send to Notion", using the user's own integration token stored locally on the device.
+After initial setup, the app runs fully offline. Only two optional features contact an external service, and only when the user asks: **Notion export**, using the user's own integration token stored locally on the device, and the manual **Check for updates** button, which asks GitHub for the latest version.
 
 See **[the Privacy page](https://axunion.github.io/whisper-tauri/privacy/)** for the complete list of network endpoints and the data-handling policy.
 

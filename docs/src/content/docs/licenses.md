@@ -13,7 +13,7 @@ Whisper Tauri bundles no third-party binaries or model weights inside the app it
 | whisper.cpp (via [whisper-rs](https://github.com/tazz4843/whisper-rs)) | Speech-to-text engine | [MIT](https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE) | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) |
 | Silero VAD model | Voice activity detection | [MIT](https://github.com/snakers4/silero-vad/blob/master/LICENSE) | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) |
 | Whisper models (ggml `*.bin`) | Transcription weights | [MIT](https://github.com/openai/whisper/blob/main/LICENSE) | [Hugging Face](https://huggingface.co/) (originally [openai/whisper](https://github.com/openai/whisper)) |
-| Gemma models | LLM weights | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) | [Hugging Face](https://huggingface.co/) |
+| Gemma models | LLM weights | [Apache-2.0](https://ai.google.dev/gemma/docs/gemma_4_license) | [Hugging Face](https://huggingface.co/) |
 | Qwen models | LLM weights | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face](https://huggingface.co/) |
 
 ## FFmpeg (LGPL)
@@ -21,10 +21,6 @@ Whisper Tauri bundles no third-party binaries or model weights inside the app it
 Whisper Tauri uses an unmodified LGPL build of FFmpeg (without the GPL-licensed `x264` / `x265` / `fdk-aac` encoders, which are not needed for converting audio to WAV). FFmpeg is not statically linked into the app: it is downloaded as a separate executable and invoked as a child process.
 
 The complete corresponding source for the FFmpeg builds is available from [ffmpeg.org](https://ffmpeg.org/download.html), and the exact prebuilt binaries the app downloads come from [evermeet.cx](https://evermeet.cx/ffmpeg/) (macOS) and [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) (Windows / Linux). The full text of the license is available at the [LGPL-2.1 link](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) above.
-
-## Gemma models
-
-Gemma models are provided under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms), which permit commercial use. Depending on the repository, downloading some Gemma weights from Hugging Face may require a one-time acceptance of the terms while signed in to a Google account.
 
 ## Scope
 

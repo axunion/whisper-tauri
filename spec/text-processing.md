@@ -11,7 +11,7 @@ Source: `src-tauri/src/text_processing/` (`models.rs` / `server.rs` / `inference
 | `gemma-4-e2b` | `google_gemma-4-E2B-it-Q4_K_M.gguf` | `huggingface.co/bartowski/google_gemma-4-E2B-it-GGUF` |
 | `qwen3.5-4b` | `Qwen3.5-4B-Q4_K_M.gguf` | `huggingface.co/unsloth/Qwen3.5-4B-GGUF` |
 
-- 保存先: `{app_data}/text-models/`。取得元は設定キー `textModelDownloadBaseUrl` で差し替え可
+- 保存先: `{app_data}/text-models/`。取得元は `mirrors.json` の `textModelDownloadBaseUrl` で差し替え可
 - 廃止モデルのクリーンアップ機構 (`LEGACY_MODEL_IDS` 等) は削除済み (2026-07 確認)。モデル廃止時の運用は [binary-updates.md](binary-updates.md) の「モデルの廃止」を参照 (残存ファイルの掃除は `scripts/dev-reset.sh` 側で対応)
 
 ### サンプリングパラメータ (`models.rs::sampling_params`)

@@ -36,7 +36,7 @@ Source: `src-tauri/src/whisper/models.rs`
 | `small` | `ggml-small.bin` | 466MB (488,636,416 bytes) |
 | `large-v3-turbo` | `ggml-large-v3-turbo.bin` | 1.6GB (1,739,587,584 bytes) |
 
-- 既定の取得元: `https://huggingface.co/ggerganov/whisper.cpp/resolve/main` (設定キー `modelDownloadBaseUrl` で差し替え可)
+- 既定の取得元: `https://huggingface.co/ggerganov/whisper.cpp/resolve/main` (`mirrors.json` の `modelDownloadBaseUrl` で差し替え可)
 - 保存先: `{app_data}/models/`
 - ダウンロードは `.bin.part` に書いてから atomic rename (`download_model`、進捗は `model:download-progress`)
 - 速度目安 (処理秒/音声1分) はアーキテクチャ別に定数化: aarch64 で turbo 3〜7 / small 1.5〜3.5、x86_64 で turbo 30〜90 / small 10〜30

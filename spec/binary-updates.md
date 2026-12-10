@@ -16,7 +16,7 @@
 | **GGUF テキストモデル** | LLM 重み (gemma-4-e2b / qwen3.5-4b) | HuggingFace | `src-tauri/src/text_processing/models.rs` |
 
 **このフローの対象外:**
-- Whisper モデル (`ggml-*.bin`): 設定画面からユーザーがダウンロードし、`whisper` モジュール内で管理する。`whisper` モジュールには (GGUF テキストモデルと違い) legacy クリーンアップ機構がないため、Whisper モデルを廃止する際は `scripts/dev-reset.sh` の `STALE_WHISPER_MODELS` にファイル名を追記し、開発用クリーンアップスクリプトで孤児ファイルを削除できるようにする。
+- Whisper モデル (`ggml-*.bin`): 設定画面からユーザーがダウンロードし、`whisper` モジュール内で管理する。`whisper` モジュールには legacy クリーンアップ機構がないため、Whisper モデルを廃止する際は `scripts/dev-reset.sh` の `STALE_WHISPER_MODELS` にファイル名を追記し、開発用クリーンアップスクリプトで孤児ファイルを削除できるようにする。
 - Silero VAD (`ggml-silero-v5.1.2.bin`): pin 固定、更新頻度は低い
 
 ---
@@ -82,7 +82,7 @@ i18n の同期を忘れない:
 アプリ内のレガシーモデル削除機構 (`LEGACY_MODEL_IDS` / `legacy_model_filename` / 設定画面のカード) は削除済み (2026-07 確認)。廃止手順は Whisper モデル (§1) と同じ手動運用に統一する:
 
 1. 廃止する ID を `VALID_MODEL_IDS` / `get_model_filename` / `get_default_model_base_url` / `sampling_params` / `get_model_list()` から削除
-2. 残存 GGUF は UI から削除できなくなるため、`scripts/dev-reset.sh` の stale ファイルリストに GGUF ファイル名を追記する
+2. 残存 GGUF は UI から削除できなくなるため、`scripts/dev-reset.sh` で削除できるようにする。現在のスクリプトが対象にするのは `models/` の Whisper モデルだけなので、`text-models/` 用のリストと削除処理を追加する
 3. あわせて廃止した `models.text.<id>` の i18n エントリを削除し、その ID を参照するテストフィクスチャを差し替える。
 
 ---
@@ -144,7 +144,7 @@ i18n の同期を忘れない:
 | ffmpeg (BtbN LGPL) | LGPL 2.1+ | x264 / x265 / aac-fdk なし。wav 変換には十分 |
 | ffmpeg (evermeet.cx) | LGPL ベース (ビルド依存) | リリースごとに evermeet.cx のビルドフラグを再確認する |
 | llama.cpp | MIT | 再配布に寛容 |
-| Gemma | Gemma Terms of Use | 商用利用可。一部リポジトリは初回ダウンロード時に Google アカウントでの同意が必要 |
+| Gemma 4 | Apache 2.0 | 商用利用可 |
 | Qwen | Apache 2.0 | 商用利用可 |
 
 GPL コーデックが必要になった場合 (動画エンコード、高度な音声コーデック) は配布モデルを見直す。
