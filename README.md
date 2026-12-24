@@ -97,7 +97,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo fmt   --manifest-path src-tauri/Cargo.toml
 ```
 
-See [CLAUDE.md](CLAUDE.md) for project conventions.
+See [CLAUDE.md](CLAUDE.md) and [.claude/rules/](.claude/rules/) for project conventions.
 
 ## Project Structure
 

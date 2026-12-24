@@ -15,13 +15,8 @@ Blocking and Nit means Non-blocking.
 
 ## Always check
 
-- Changed commands, events or IPC types come with the regenerated src/bindings.ts, and src/bindings.ts is never edited by hand
-- New commands carry #[specta::specta] and are listed in lib.rs::ipc_builder
-- New error variants are given a deliberate ErrorCode in the enum's From<...> for IpcError
-- The frontend calls the backend through commands.* / events.*, not invoke() / listen()
-- New UI strings go through t() and exist in ALL locales (ja and en)
-- New @tauri-apps/plugin-* calls have capabilities entries
-- No unwrap()/expect() outside #[cfg(test)] without an explicit #[allow] and a reason
+- The Hard Constraints in CLAUDE.md, and the rules in .claude/rules/ (those with `paths` apply when they match the change)
+- Every #[allow] for unwrap()/expect() outside tests states its reason
 - reqwest URLs are built with Url::parse + query_pairs_mut, not format!
 - SQL uses ? parameter binding, never string concatenation
 - Child-process arguments use Command::arg array form, never shell strings
