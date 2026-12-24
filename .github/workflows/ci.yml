@@ -1,10 +1,23 @@
 name: CI
 
 on:
+  # Documentation can't affect these checks; docs.yml builds the site.
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "docs/src/**"
+      - "docs/public/**"
+      - "spec/**"
+      - ".claude/**"
+      - "**.md"
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/src/**"
+      - "docs/public/**"
+      - "spec/**"
+      - ".claude/**"
+      - "**.md"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -4,7 +4,7 @@
 - Typecheck: `pnpm typecheck` (Rust is covered by clippy)
 - Lint: `pnpm check` (Biome, plus the typecheck above); in `src-tauri/`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
 - Docs site, when `docs/` changes: `pnpm docs:build` (also finds dead links; CI runs it only after a push to main)
-- Enforced by: the lefthook pre-commit hook (Biome, typecheck and `cargo fmt` for staged files) and `.github/workflows/ci.yml` (test, typecheck and lint, on Linux, for pushes and PRs to main). Code for another OS behind `#[cfg(target_os = ...)]` isn't checked locally, and Windows-only code is compiled only by `release.yml`; see `spec/releasing.md`.
+- Enforced by: the lefthook pre-commit hook (Biome, typecheck and `cargo fmt` for staged files) and `.github/workflows/ci.yml` (test, typecheck and lint, on Linux, for pushes and PRs to main that change more than documentation). Code for another OS behind `#[cfg(target_os = ...)]` isn't checked locally, and Windows-only code is compiled only by `release.yml`; see `spec/releasing.md`.
 - Tests live in a sibling `__tests__/` directory (`*.test.ts(x)`) on the frontend and in `#[cfg(test)]` modules in the file under test on the backend; new tests follow the neighbouring files.
 - Risk areas:
   - `src-tauri/src/whisper/` — library workarounds that look needless; undoing them brings back undefined behavior or disables VAD tuning
