@@ -268,13 +268,12 @@ fn parse_database_response(value: &Value) -> Result<NotionDatabaseInfo, NotionEr
     let title = value
         .get("title")
         .and_then(Value::as_array)
-        .map(|arr| {
+        .map_or_default(|arr| {
             arr.iter()
                 .filter_map(|item| item.get("plain_text").and_then(Value::as_str))
                 .collect::<Vec<_>>()
                 .join("")
-        })
-        .unwrap_or_default();
+        });
 
     let properties = value
         .get("properties")

@@ -7,481 +7,481 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	/**
-	 *  Returns available models with download status.
+	 * Returns available models with download status.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the app data directory cannot be resolved.
+	 * Returns an error if the app data directory cannot be resolved.
 	 */
 	getAvailableModels: (options?: InvokeOptions) => __TAURI_INVOKE<ModelInfo_Serialize[]>("get_available_models", undefined, options),
 	/**
-	 *  Checks whether a specific model file exists.
+	 * Checks whether a specific model file exists.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the model ID is invalid or the app data directory
-	 *  cannot be resolved.
+	 * Returns an error if the model ID is invalid or the app data directory
+	 * cannot be resolved.
 	 */
 	checkModelExists: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("check_model_exists", { modelId }, options),
 	/**
-	 *  Downloads a model file with progress reporting.
+	 * Downloads a model file with progress reporting.
 	 * 
-	 *  Uses a `.bin.part` temporary file during download, renaming to `.bin` on
-	 *  completion.
+	 * Uses a `.bin.part` temporary file during download, renaming to `.bin` on
+	 * completion.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the model ID is invalid, the download fails, or
-	 *  the file cannot be written.
+	 * Returns an error if the model ID is invalid, the download fails, or
+	 * the file cannot be written.
 	 */
 	downloadModel: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("download_model", { modelId }, options),
 	/**
-	 *  Deletes a downloaded model file.
+	 * Deletes a downloaded model file.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the model ID is invalid or the file cannot be deleted.
+	 * Returns an error if the model ID is invalid or the file cannot be deleted.
 	 */
 	deleteModel: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_model", { modelId }, options),
 	/**
-	 *  Transcribes a WAV audio file using the specified Whisper model.
+	 * Transcribes a WAV audio file using the specified Whisper model.
 	 * 
-	 *  Runs the transcription on a blocking thread to avoid blocking the
-	 *  async runtime. Emits `whisper:progress` events during processing.
+	 * Runs the transcription on a blocking thread to avoid blocking the
+	 * async runtime. Emits `whisper:progress` events during processing.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the audio file cannot be read, the model cannot
-	 *  be loaded, or the transcription fails.
+	 * Returns an error if the audio file cannot be read, the model cannot
+	 * be loaded, or the transcription fails.
 	 */
 	transcribeAudio: (audioPath: string, modelPath: string, language: string | null, vadModelPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<TranscriptionResult>("transcribe_audio", { audioPath, modelPath, language, vadModelPath }, options),
 	/**
-	 *  Cancels an in-progress transcription task.
+	 * Cancels an in-progress transcription task.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  This command does not produce errors but returns `false` if the
-	 *  task ID was not found.
+	 * This command does not produce errors but returns `false` if the
+	 * task ID was not found.
 	 */
 	cancelTranscription: (taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("cancel_transcription", { taskId }, options),
 	/**
-	 *  Ensures the Silero VAD model is downloaded, downloading it if necessary.
+	 * Ensures the Silero VAD model is downloaded, downloading it if necessary.
 	 * 
-	 *  Returns the path to the VAD model file.
+	 * Returns the path to the VAD model file.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the app data directory cannot be resolved or the
-	 *  download fails.
+	 * Returns an error if the app data directory cannot be resolved or the
+	 * download fails.
 	 */
 	ensureVadModel: (options?: InvokeOptions) => __TAURI_INVOKE<string>("ensure_vad_model", undefined, options),
 	/**
-	 *  Checks whether the bundled ffmpeg binary exists and is executable.
+	 * Checks whether the bundled ffmpeg binary exists and is executable.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the app data directory cannot be resolved.
+	 * Returns an error if the app data directory cannot be resolved.
 	 */
 	checkFfmpegBundled: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("check_ffmpeg_bundled", undefined, options),
 	/**
-	 *  Checks whether the bundled ffmpeg needs a version update.
+	 * Checks whether the bundled ffmpeg needs a version update.
 	 * 
-	 *  Returns `true` if ffmpeg is installed but does not match the pinned version.
-	 *  Returns `false` if ffmpeg is not installed or already matches.
+	 * Returns `true` if ffmpeg is installed but does not match the pinned version.
+	 * Returns `false` if ffmpeg is not installed or already matches.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the app data directory cannot be resolved.
+	 * Returns an error if the app data directory cannot be resolved.
 	 */
 	checkFfmpegNeedsUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("check_ffmpeg_needs_update", undefined, options),
 	/**
-	 *  Deletes the bundled ffmpeg binary and its version marker.
+	 * Deletes the bundled ffmpeg binary and its version marker.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the app data directory cannot be resolved or
-	 *  the file cannot be deleted.
+	 * Returns an error if the app data directory cannot be resolved or
+	 * the file cannot be deleted.
 	 */
 	deleteFfmpeg: (options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ffmpeg", undefined, options),
 	/**
-	 *  Downloads the ffmpeg binary and reports progress via events.
+	 * Downloads the ffmpeg binary and reports progress via events.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the download fails.
+	 * Returns an error if the download fails.
 	 */
 	downloadFfmpeg: (options?: InvokeOptions) => __TAURI_INVOKE<string>("download_ffmpeg", undefined, options),
 	/**
-	 *  Gets the duration of an audio/video file in milliseconds.
+	 * Gets the duration of an audio/video file in milliseconds.
 	 * 
-	 *  Uses Symphonia (pure Rust) as the primary method, falling back to
-	 *  ffmpeg for unsupported formats.
+	 * Uses Symphonia (pure Rust) as the primary method, falling back to
+	 * ffmpeg for unsupported formats.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the duration cannot be determined by either method.
+	 * Returns an error if the duration cannot be determined by either method.
 	 */
 	getAudioDuration: (filePath: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("get_audio_duration", { filePath }, options),
 	/**
-	 *  Converts an audio/video file to WAV format using ffmpeg.
+	 * Converts an audio/video file to WAV format using ffmpeg.
 	 * 
-	 *  The output file is placed in the system temp directory.
+	 * The output file is placed in the system temp directory.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if ffmpeg is not available, the format is unsupported,
-	 *  or the conversion fails.
+	 * Returns an error if ffmpeg is not available, the format is unsupported,
+	 * or the conversion fails.
 	 */
 	convertAudioFile: (inputPath: string, options?: InvokeOptions) => __TAURI_INVOKE<ConversionResult>("convert_audio_file", { inputPath }, options),
 	/**
-	 *  Cleans up a converted temporary WAV file.
+	 * Cleans up a converted temporary WAV file.
 	 * 
-	 *  Only deletes files in the system temp directory for safety.
+	 * Only deletes files in the system temp directory for safety.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the file cannot be deleted.
+	 * Returns an error if the file cannot be deleted.
 	 */
 	cleanupConvertedFile: (filePath: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("cleanup_converted_file", { filePath }, options),
 	/**
-	 *  Saves a transcription result to history and returns the new entry ID.
+	 * Saves a transcription result to history and returns the new entry ID.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed or the entry cannot be saved.
+	 * Returns an error if the database cannot be accessed or the entry cannot be saved.
 	 */
 	historySave: (params: HistorySaveParams_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("history_save", { params }, options),
 	/**
-	 *  Lists history entries matching the given filter.
+	 * Lists history entries matching the given filter.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed.
+	 * Returns an error if the database cannot be accessed.
 	 */
 	historyList: (filter: HistoryFilter_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<HistoryMeta_Serialize[]>("history_list", { filter }, options),
 	/**
-	 *  Gets a full history entry by ID.
+	 * Gets a full history entry by ID.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the entry is not found or the database cannot be accessed.
+	 * Returns an error if the entry is not found or the database cannot be accessed.
 	 */
 	historyGet: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<HistoryEntry_Serialize>("history_get", { id }, options),
 	/**
-	 *  Deletes history entries by their IDs.
+	 * Deletes history entries by their IDs.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed.
+	 * Returns an error if the database cannot be accessed.
 	 */
 	historyDelete: (ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<number>("history_delete", { ids }, options),
 	/**
-	 *  Deletes all history entries.
+	 * Deletes all history entries.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed.
+	 * Returns an error if the database cannot be accessed.
 	 */
 	historyDeleteAll: (options?: InvokeOptions) => __TAURI_INVOKE<number>("history_delete_all", undefined, options),
 	/**
-	 *  Searches history entries using full-text search.
+	 * Searches history entries using full-text search.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed or the search fails.
+	 * Returns an error if the database cannot be accessed or the search fails.
 	 */
 	historySearch: (params: HistorySearchParams_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<HistoryMeta_Serialize[]>("history_search", { params }, options),
 	/**
-	 *  Renames a history entry's file name.
+	 * Renames a history entry's file name.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the entry is not found or the database cannot be accessed.
+	 * Returns an error if the entry is not found or the database cannot be accessed.
 	 */
 	historyRename: (id: string, fileName: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_rename", { id, fileName }, options),
 	/**
-	 *  Replaces the text of segment `index` of entry `id` and returns what
-	 *  changed with it.
+	 * Replaces the text of segment `index` of entry `id` and returns what
+	 * changed with it.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the entry or segment does not exist or the database
-	 *  cannot be accessed.
+	 * Returns an error if the entry or segment does not exist or the database
+	 * cannot be accessed.
 	 */
 	historyUpdateSegment: (id: string, index: number, text: string, options?: InvokeOptions) => __TAURI_INVOKE<SegmentUpdate>("history_update_segment", { id, index, text }, options),
 	/**
-	 *  Saves AI-generated content for a history entry.
+	 * Saves AI-generated content for a history entry.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed or the content cannot be saved.
+	 * Returns an error if the database cannot be accessed or the content cannot be saved.
 	 */
 	historySaveAiContent: (params: AiContentSaveParams_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("history_save_ai_content", { params }, options),
 	/**
-	 *  Gets AI-generated content by history ID and content type.
+	 * Gets AI-generated content by history ID and content type.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed.
+	 * Returns an error if the database cannot be accessed.
 	 */
 	historyGetAiContent: (historyId: string, contentType: string, options?: InvokeOptions) => __TAURI_INVOKE<AiContent_Serialize | null>("history_get_ai_content", { historyId, contentType }, options),
 	/**
-	 *  Gets all AI-generated content for a history entry.
+	 * Gets all AI-generated content for a history entry.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the database cannot be accessed.
+	 * Returns an error if the database cannot be accessed.
 	 */
 	historyGetAllAiContent: (historyId: string, options?: InvokeOptions) => __TAURI_INVOKE<AiContent_Serialize[]>("history_get_all_ai_content", { historyId }, options),
 	/**
-	 *  Keeps a just-transcribed recording as the audio of history entry `id`.
+	 * Keeps a just-transcribed recording as the audio of history entry `id`.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if `recording_path` is outside the recordings directory
-	 *  or the file cannot be moved.
+	 * Returns an error if `recording_path` is outside the recordings directory
+	 * or the file cannot be moved.
 	 */
 	historyAttachRecording: (id: string, recordingPath: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_attach_recording", { id, recordingPath }, options),
 	/**
-	 *  Gives history entry `to_id` a copy of the audio of entry `from_id`.
+	 * Gives history entry `to_id` a copy of the audio of entry `from_id`.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the source entry has no audio or the copy fails.
+	 * Returns an error if the source entry has no audio or the copy fails.
 	 */
 	historyCopyAudio: (fromId: string, toId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_copy_audio", { fromId, toId }, options),
 	/**
-	 *  Deletes the audio of history entry `id`, keeping the entry itself.
+	 * Deletes the audio of history entry `id`, keeping the entry itself.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the file cannot be deleted.
+	 * Returns an error if the file cannot be deleted.
 	 */
 	historyDeleteAudio: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_delete_audio", { id }, options),
 	/**
-	 *  Deletes the audio of every history entry, keeping the entries.
+	 * Deletes the audio of every history entry, keeping the entries.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if a file cannot be deleted.
+	 * Returns an error if a file cannot be deleted.
 	 */
 	historyDeleteAllAudio: (options?: InvokeOptions) => __TAURI_INVOKE<null>("history_delete_all_audio", undefined, options),
 	/**
-	 *  Deletes recordings that were never transcribed, except `keep_path` — the
-	 *  recording the current session still holds.
+	 * Deletes recordings that were never transcribed, except `keep_path` — the
+	 * recording the current session still holds.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if a file cannot be deleted.
+	 * Returns an error if a file cannot be deleted.
 	 */
 	historyDeletePendingRecordings: (keepPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_delete_pending_recordings", { keepPath }, options),
 	/**
-	 *  Reports the disk used by kept audio and by untranscribed recordings other
-	 *  than `keep_path` — the recording the current session still holds.
+	 * Reports the disk used by kept audio and by untranscribed recordings other
+	 * than `keep_path` — the recording the current session still holds.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the directories cannot be read.
+	 * Returns an error if the directories cannot be read.
 	 */
 	historyStorageStats: (keepPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<StorageStats>("history_storage_stats", { keepPath }, options),
 	/**
-	 *  Lists available audio input devices.
+	 * Lists available audio input devices.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if device enumeration fails.
+	 * Returns an error if device enumeration fails.
 	 */
 	listAudioDevices: (options?: InvokeOptions) => __TAURI_INVOKE<AudioDevice[]>("list_audio_devices", undefined, options),
 	/**
-	 *  Starts recording audio from the specified device.
+	 * Starts recording audio from the specified device.
 	 * 
-	 *  If `device_id` is `None`, the system default input device is used.
+	 * If `device_id` is `None`, the system default input device is used.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if a recording is already in progress,
-	 *  the device cannot be found, or the stream cannot be created.
+	 * Returns an error if a recording is already in progress,
+	 * the device cannot be found, or the stream cannot be created.
 	 */
 	startRecording: (deviceId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("start_recording", { deviceId }, options),
 	/**
-	 *  Pauses the current recording; audio captured while paused is discarded.
+	 * Pauses the current recording; audio captured while paused is discarded.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if no recording is in progress.
+	 * Returns an error if no recording is in progress.
 	 */
 	pauseRecording: (options?: InvokeOptions) => __TAURI_INVOKE<null>("pause_recording", undefined, options),
 	/**
-	 *  Resumes a paused recording.
+	 * Resumes a paused recording.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if no recording is in progress.
+	 * Returns an error if no recording is in progress.
 	 */
 	resumeRecording: (options?: InvokeOptions) => __TAURI_INVOKE<null>("resume_recording", undefined, options),
 	/**
-	 *  Stops the current recording and returns the result.
+	 * Stops the current recording and returns the result.
 	 * 
-	 *  The recorded audio is saved as a 16 kHz mono WAV file in the
-	 *  app data directory under `recordings/`.
+	 * The recorded audio is saved as a 16 kHz mono WAV file in the
+	 * app data directory under `recordings/`.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if no recording is in progress or the
-	 *  WAV file cannot be written.
+	 * Returns an error if no recording is in progress or the
+	 * WAV file cannot be written.
 	 */
 	stopRecording: (options?: InvokeOptions) => __TAURI_INVOKE<RecordingStopResult>("stop_recording", undefined, options),
 	/**
-	 *  Deletes a temporary recording file.
+	 * Deletes a temporary recording file.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the path is outside the recordings directory
-	 *  or the file cannot be deleted.
+	 * Returns an error if the path is outside the recordings directory
+	 * or the file cannot be deleted.
 	 */
 	cleanupRecording: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("cleanup_recording", { path }, options),
 	/**
-	 *  Returns available text models with download status.
+	 * Returns available text models with download status.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingListModels: (options?: InvokeOptions) => __TAURI_INVOKE<TextModelInfo_Serialize[]>("text_processing_list_models", undefined, options),
 	/**
-	 *  Downloads a text model file with progress reporting.
+	 * Downloads a text model file with progress reporting.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingDownloadModel: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("text_processing_download_model", { modelId }, options),
 	/**
-	 *  Deletes a downloaded text model file.
+	 * Deletes a downloaded text model file.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns [`TextProcessingError::ModelNotFound`] if `model_id` is unknown,
-	 *  or an IO error if removal fails.
+	 * Returns [`TextProcessingError::ModelNotFound`] if `model_id` is unknown,
+	 * or an IO error if removal fails.
 	 */
 	textProcessingDeleteModel: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("text_processing_delete_model", { modelId }, options),
 	/**
-	 *  Downloads the llama-server binary.
+	 * Downloads the llama-server binary.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingDownloadServer: (options?: InvokeOptions) => __TAURI_INVOKE<string>("text_processing_download_server", undefined, options),
 	/**
-	 *  Deletes the llama-server binary.
+	 * Deletes the llama-server binary.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingDeleteServer: (options?: InvokeOptions) => __TAURI_INVOKE<null>("text_processing_delete_server", undefined, options),
 	/**
-	 *  Checks whether the llama-server binary exists.
+	 * Checks whether the llama-server binary exists.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingCheckServer: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("text_processing_check_server", undefined, options),
 	/**
-	 *  Runs a simple chat response (for dev testing).
+	 * Runs a simple chat response (for dev testing).
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingChat: (text: string, modelId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string>("text_processing_chat", { text, modelId }, options),
 	/**
-	 *  Runs structured summarization on the given text.
+	 * Runs structured summarization on the given text.
 	 * 
-	 *  Long inputs are condensed chunk-by-chunk first (plain text), then a final
-	 *  structured pass produces the JSON object validated against
-	 *  [`inference::summary_json_schema`].
+	 * Long inputs are condensed chunk-by-chunk first (plain text), then a final
+	 * structured pass produces the JSON object validated against
+	 * [`inference::summary_json_schema`].
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails or the model returns JSON
-	 *  that does not match the schema.
+	 * Returns an error if the operation fails or the model returns JSON
+	 * that does not match the schema.
 	 */
 	textProcessingSummarize: (text: string, modelId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<StructuredSummary_Serialize>("text_processing_summarize", { text, modelId }, options),
 	/**
-	 *  Cancels an in-progress inference task.
+	 * Cancels an in-progress inference task.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingCancel: (taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("text_processing_cancel", { taskId }, options),
 	/**
-	 *  Generates a short title from the given text.
+	 * Generates a short title from the given text.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingGenerateTitle: (text: string, modelId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string>("text_processing_generate_title", { text, modelId }, options),
 	/**
-	 *  Cleans up transcribed text (removes fillers, adds punctuation, formats paragraphs).
+	 * Cleans up transcribed text (removes fillers, adds punctuation, formats paragraphs).
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the operation fails.
+	 * Returns an error if the operation fails.
 	 */
 	textProcessingCleanText: (text: string, modelId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string>("text_processing_clean_text", { text, modelId }, options),
 	/**
-	 *  Returns the persisted Notion integration settings.
+	 * Returns the persisted Notion integration settings.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the settings store cannot be read.
+	 * Returns an error if the settings store cannot be read.
 	 */
 	notionGetSettings: (options?: InvokeOptions) => __TAURI_INVOKE<NotionSettings_Serialize>("notion_get_settings", undefined, options),
 	/**
-	 *  Persists Notion integration settings.
+	 * Persists Notion integration settings.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the settings store cannot be written.
+	 * Returns an error if the settings store cannot be written.
 	 */
 	notionSetSettings: (settings: NotionSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("notion_set_settings", { settings }, options),
 	/**
-	 *  Verifies the API token and database ID and discovers the title property.
+	 * Verifies the API token and database ID and discovers the title property.
 	 * 
-	 *  On success, the discovered title property is persisted so subsequent
-	 *  page-creation calls don't need to refetch the database schema.
+	 * On success, the discovered title property is persisted so subsequent
+	 * page-creation calls don't need to refetch the database schema.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error if the HTTP request fails, the database lacks a
-	 *  title property, or the response cannot be parsed.
+	 * Returns an error if the HTTP request fails, the database lacks a
+	 * title property, or the response cannot be parsed.
 	 */
 	notionTestConnection: (token: string, databaseId: string, options?: InvokeOptions) => __TAURI_INVOKE<NotionDatabaseInfo>("notion_test_connection", { token, databaseId }, options),
 	/**
-	 *  Creates a new Notion page using the persisted settings.
+	 * Creates a new Notion page using the persisted settings.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error when Notion is not configured, the HTTP request
-	 *  fails, the API returns a non-2xx status, or the response cannot be parsed.
+	 * Returns an error when Notion is not configured, the HTTP request
+	 * fails, the API returns a non-2xx status, or the response cannot be parsed.
 	 */
 	notionCreatePage: (payload: NotionPagePayload_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<NotionPageRef_Serialize>("notion_create_page", { payload }, options),
 	/**
-	 *  Fetch the latest release tag (e.g. "v0.2.0") from the GitHub Releases API.
+	 * Fetch the latest release tag (e.g. "v0.2.0") from the GitHub Releases API.
 	 * 
-	 *  User-initiated only — never called automatically, per the privacy
-	 *  principle that network access is limited to model downloads and
-	 *  explicit user actions.
+	 * User-initiated only — never called automatically, per the privacy
+	 * principle that network access is limited to model downloads and
+	 * explicit user actions.
 	 * 
-	 *  # Errors
+	 * # Errors
 	 * 
-	 *  Returns an error when the request fails (offline, timeout,
-	 *  non-2xx status) or the response has no usable `tag_name`.
+	 * Returns an error when the request fails (offline, timeout,
+	 * non-2xx status) or the response has no usable `tag_name`.
 	 */
 	checkLatestVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("check_latest_version", undefined, options),
 };
@@ -494,6 +494,42 @@ export const events = {
 	textProcessingDownloadProgress: makeEvent<TextDownloadProgress, TextDownloadProgress>("text-processing:download-progress"),
 	textProcessingInferenceProgress: makeEvent<InferenceProgress, InferenceProgress>("text-processing:inference-progress"),
 	whisperProgress: makeEvent<TranscriptionProgress, TranscriptionProgress>("whisper:progress"),
+};
+
+/** Built-in Tauri events */
+export const tauriEvents = {
+	/** A window was resized. Payload: the new inner size, in physical pixels. */
+	windowResized: makeEvent<{ width: number; height: number }>("tauri://resize"),
+	/** A window moved. Payload: the new outer position, in physical pixels. */
+	windowMoved: makeEvent<{ x: number; y: number }>("tauri://move"),
+	/** The user requested that a window close. */
+	windowCloseRequested: makeEvent<null>("tauri://close-requested"),
+	/** A window was destroyed. */
+	windowDestroyed: makeEvent<null>("tauri://destroyed"),
+	/** A window gained focus. */
+	windowFocus: makeEvent<null>("tauri://focus"),
+	/** A window lost focus. */
+	windowBlur: makeEvent<null>("tauri://blur"),
+	/** The scale factor of the monitor a window is on changed. Payload: the new scale factor and inner size, in physical pixels. */
+	windowScaleFactorChanged: makeEvent<{ scaleFactor: number; size: { width: number; height: number } }>("tauri://scale-change"),
+	/** The system or window theme changed. */
+	windowThemeChanged: makeEvent<"light" | "dark">("tauri://theme-changed"),
+	/** A window was created. */
+	windowCreated: makeEvent<{ label: string }>("tauri://window-created"),
+	/** A window's event loop was suspended. Mobile only. */
+	windowSuspended: makeEvent<null>("tauri://suspended"),
+	/** A window's event loop was resumed. Mobile only. */
+	windowResumed: makeEvent<null>("tauri://resumed"),
+	/** A webview was created. */
+	webviewCreated: makeEvent<{ label: string }>("tauri://webview-created"),
+	/** The user dragged files onto a window. Payload: the dragged paths and the pointer position. */
+	dragEnter: makeEvent<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-enter"),
+	/** The user is moving dragged files over a window. Payload: the pointer position. */
+	dragOver: makeEvent<{ position: { x: number; y: number } }>("tauri://drag-over"),
+	/** The user dropped files onto a window. Payload: the dropped paths and the pointer position. */
+	dragDrop: makeEvent<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-drop"),
+	/** The drag operation left a window or was cancelled. */
+	dragLeave: makeEvent<null>("tauri://drag-leave"),
 };
 
 /* Types */

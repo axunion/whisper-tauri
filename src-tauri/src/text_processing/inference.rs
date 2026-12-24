@@ -1,6 +1,5 @@
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
-use once_cell::sync::Lazy;
 use serde_json::{json, Value};
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -12,7 +11,7 @@ use crate::whisper::process::{CancellationToken, TaskManager};
 use futures_util::StreamExt;
 
 /// Global inference task manager for cancellation.
-pub(crate) static INFERENCE_TASK_MANAGER: Lazy<TaskManager> = Lazy::new(TaskManager::new);
+pub(crate) static INFERENCE_TASK_MANAGER: LazyLock<TaskManager> = LazyLock::new(TaskManager::new);
 
 /// Maximum characters (Unicode scalar values) per chunk for text splitting.
 /// For Japanese text (~3 bytes per char in UTF-8), this corresponds to ~12KB.

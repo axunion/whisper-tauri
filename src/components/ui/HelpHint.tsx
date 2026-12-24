@@ -4,12 +4,7 @@ import type { Component } from "solid-js";
 import { useI18n } from "~/i18n";
 
 export type GlossaryTerm =
-  | "vad"
-  | "llm"
-  | "whisper"
-  | "ffmpeg"
-  | "notionDatabaseId"
-  | "notionToken";
+  "vad" | "llm" | "whisper" | "ffmpeg" | "notionDatabaseId" | "notionToken";
 
 interface HelpHintProps {
   term: GlossaryTerm;
