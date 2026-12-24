@@ -25,7 +25,7 @@ Anything you skip can be downloaded later from **Settings**. The dashboard shows
 ## 3. Transcribe an audio file
 
 1. Open the **Transcription** page and stay on the **File** tab.
-2. Click the file area to select an audio or video file (WAV, MP3, M4A, FLAC, OGG, AAC, MP4, MOV, etc.). The app shows the duration and an estimated processing time.
+2. Click the file area to select an audio or video file, or drop files onto the window (WAV, MP3, M4A, FLAC, OGG, AAC, MP4, MOV, etc.). The app shows the duration and an estimated processing time.
 3. Pick a **model**, and set **Audio Language** if you know it (Auto-detect works well, but an explicit language is more reliable).
 4. Leave **VAD** enabled to skip silent sections — it can shorten processing considerably.
 5. Click **Start Transcription**. Non-WAV files are converted with FFmpeg first, then transcribed with a progress bar and remaining-time estimate. You can cancel at any time.
@@ -36,7 +36,7 @@ When it finishes, the result is saved to **History** and opens automatically. Yo
 
 1. On the **Transcription** page, switch to the **Record** tab.
 2. Choose an input device (or keep **Default**) and press the microphone button to start. The first time you record, the OS asks for microphone permission.
-3. Press stop when you're done. You can save the recording as a WAV file or discard it.
+3. Use the pause button to pause and resume; paused time is not recorded. Press stop when you're done. You can save the recording as a WAV file or discard it.
 4. Click **Start Transcription** to transcribe the recording.
 
 Once transcribed, the recording is kept on your device together with its history entry. You can delete the audio of a single entry from its detail view, or all of it at once under **Settings → Data**.
@@ -91,7 +91,7 @@ The token is stored only on your device. See [Privacy](/whisper-tauri/privacy/#t
 
 The **Settings** page covers everything else:
 
-- **General** — interface language, theme, VAD default, completion notifications, and **App Updates**: click **Check Now** to compare your version against the latest GitHub release. The app never checks automatically.
+- **General Settings** — interface language, theme, VAD default, completion notifications, and **App Updates**: click **Check Now** to compare your version against the latest GitHub release. The app never checks automatically.
 - **Audio Model Management** — download or delete Whisper models.
 - **Language Model Management** — download or delete AI models and the inference server.
 - **Tool Management** — manage the FFmpeg binary.

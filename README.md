@@ -27,7 +27,7 @@ See **[the Privacy page](https://axunion.github.io/whisper-tauri/privacy/)** for
 ### Frontend
 
 - [SolidJS](https://www.solidjs.com/) + TypeScript with the `@solidjs/router` for routing
-- [solid-ui](https://www.solid-ui.com/) (Kobalte / Corvu) for accessible primitives
+- [solid-ui](https://www.solid-ui.com/) (Kobalte-based) for accessible primitives
 - [Tailwind CSS v4](https://tailwindcss.com/) for styling
 - Vite (bundler) + Vitest (tests) + [Biome](https://biomejs.dev/) (lint / format)
 
@@ -97,7 +97,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo fmt   --manifest-path src-tauri/Cargo.toml
 ```
 
-See [CLAUDE.md](CLAUDE.md) for project conventions.
+See [CLAUDE.md](CLAUDE.md) and [.claude/rules/](.claude/rules/) for project conventions.
 
 ## Project Structure
 

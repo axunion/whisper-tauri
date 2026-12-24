@@ -17,10 +17,12 @@ Build with `pnpm tauri build --debug` (skip if `$ARGUMENTS` contains `skip-build
 - A file transcribes with visible progress
 - A non-WAV file converts via ffmpeg
 - Cancelling midway doesn't crash
+- A run that finishes while the window is unfocused shows an OS notification
 
 **Recording**
 - The microphone permission prompt appears with the right wording
 - The level meter moves, and the recording can be transcribed
+- Pausing stops the clock, and audio from the pause is not in the recording
 - Saving the WAV writes a real file
 
 **Saves** (confirm each file exists on disk)
@@ -34,6 +36,7 @@ Build with `pnpm tauri build --debug` (skip if `$ARGUMENTS` contains `skip-build
 
 **Settings & History**
 - Model download shows progress; switching models takes effect
+- A kept recording plays in the history detail
 - History and settings survive a restart
 
 Finish with passed / failed / skipped items and a GO or NO-GO. For a failed save, check `src-tauri/capabilities/default.json` first. Record newly found upstream issues in `.claude/rules/workarounds.md`.

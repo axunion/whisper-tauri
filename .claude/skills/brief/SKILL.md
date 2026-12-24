@@ -14,10 +14,12 @@ needs to outlive it.
 
 ## 1. Understand
 
-If no task was given, ask for one. Read CLAUDE.md's "Project facts" and "Workflow"
-sections and `git status`/`git log`. Then, in parallel, run the built-in `Explore` agent
-on the code the task touches and, when it leans on an external API listed in "Project
-facts", the `researcher` agent.
+If no task was given, ask for one. Read `.claude/rules/project-facts.md`,
+`.claude/rules/workflow.md`, and `git status`/`git log`. Then, in parallel, run the
+built-in `Explore` agent on the code the task touches and, when it leans on an external
+API listed in the project facts, the `researcher` agent, giving it what the workflow rule
+says to pass. Where the workflow rule names another agent for research or review, use
+that one here and in the steps below.
 
 ## 2. Agree the brief
 
@@ -27,7 +29,7 @@ Draft it and ask with AskUserQuestion only where the answer changes the work mat
 - **Non-goals and constraints**: what not to touch, what must stay consistent.
 - **Done**: conditions, each marked with how it is checked: a test, a command, or a
   `/run` observation of the rendered UI. For look and feel, agree concrete visual
-  criteria drawn from CLAUDE.md's "Product character" and the screens, states, and
+  criteria drawn from `.claude/rules/product-character.md` and the screens, states, and
   viewports to capture; reviewer judges them from screenshots. What still can't be
   stated as a criterion becomes a human checkpoint listed separately, not a
   done-condition.
@@ -47,12 +49,12 @@ clearly won't fit in one session, say so and propose a smaller first scope inste
 - Work on a branch, never the default branch.
 - Run the test, typecheck, and lint commands once. If the baseline already fails, report
   it and stop; the run would otherwise chase failures it didn't cause.
-- If a done-condition needs `/run`, confirm the app launches as "Project facts" says.
+- If a done-condition needs `/run`, confirm the app launches as the project facts say.
 
 ## 5. Hand off
 
 - **One small milestone**: offer to implement it now in this conversation, following
-  "Workflow".
+  the workflow rule.
 - **Otherwise**: give the user a `/goal` condition to paste, in English and within its
   4,000-character limit. It carries the goal, the constraints, and each milestone with
   its done-conditions, followed by the loop. The evaluator reads only the conversation,
@@ -60,8 +62,8 @@ clearly won't fit in one session, say so and propose a smaller first scope inste
 
   > For each milestone in order: write tests for its test-checked done-conditions
   > first, implement, capture the agreed screenshots with /run if it has visual
-  > criteria, then run the checks CLAUDE.md's "Workflow" requires and the reviewer agent
-  > (given the milestone's done-conditions, visual criteria, and screenshot paths), and
+  > criteria, then run the checks .claude/rules/workflow.md requires and the reviewer
+  > agent (given what that file says to pass, with this milestone's done-conditions), and
   > fix until, on the final code, every check passes and reviewer reports no blocking
   > findings (a finding judged wrong is answered with the reason instead); commit; then
   > print
