@@ -167,7 +167,7 @@ pub fn run() {
         ))
         .invoke_handler(ipc.invoke_handler())
         .setup(move |app| {
-            ipc.mount_events(app);
+            ipc.mount_events(app)?;
             Ok(())
         })
         .build(tauri::generate_context!())

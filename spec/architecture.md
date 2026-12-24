@@ -52,6 +52,7 @@ WebView からの外部通信は CSP で遮断し、ネットワークアクセ�
 
 - fs の書き込み権限の考え方は `.claude/rules/tauri-permissions.md` を参照
 - アセットプロトコルは録音音声の再生用。静的 scope は `$APPDATA/audio/*` だけにする
+- **既知の制約**: Linux の `.deb` では、Tauri 2.13 以降が同梱する GStreamer プラグインがファイルを直接読むため、メディアの再生にこの scope が効かない。WebView への外部スクリプトの混入は CSP で防いでおり、影響は再生に限られるため許容する
 
 ## 終了ガード
 

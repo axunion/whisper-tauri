@@ -2,10 +2,9 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 use std::time::Instant;
 
-use once_cell::sync::Lazy;
 use tauri::AppHandle;
 use tauri_specta::Event;
 use whisper_rs::{
@@ -174,7 +173,7 @@ impl TaskManager {
 }
 
 /// Global task manager instance.
-pub(crate) static TASK_MANAGER: Lazy<TaskManager> = Lazy::new(TaskManager::new);
+pub(crate) static TASK_MANAGER: LazyLock<TaskManager> = LazyLock::new(TaskManager::new);
 
 /// Resamples audio data using linear interpolation.
 ///
@@ -258,7 +257,7 @@ pub(crate) fn load_wav_file(path: &Path) -> Result<Vec<f32>, WhisperError> {
             .chunks(2)
             .map(|chunk| {
                 if chunk.len() == 2 {
-                    (chunk[0] + chunk[1]) / 2.0
+                    f32::midpoint(chunk[0], chunk[1])
                 } else {
                     chunk[0]
                 }
@@ -672,7 +671,7 @@ mod tests {
         let samples = load_wav_file(&path).unwrap();
         assert_eq!(samples.len(), 100);
         // Average of 1000/32768 and 3000/32768
-        let expected = (1000.0 + 3000.0) / 2.0 / 32768.0;
+        let expected = 2000.0 / 32768.0;
         assert!((samples[0] - expected).abs() < 0.001);
     }
 
