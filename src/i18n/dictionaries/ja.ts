@@ -185,7 +185,7 @@ export const ja: Dictionary = {
       "保存されたトークンとデータベース設定が削除されます。再度連携するにはトークンと ID を入力し直す必要があります。",
     notionToken: "API トークン",
     notionTokenStorageNote:
-      "トークンはこの端末のローカル設定にのみ保存され、外部に送信されることはありません。",
+      "トークンはこの端末にのみ保存され、Notion 以外には送信されません。",
     notionDatabaseId: "データベース ID",
     notionDatabaseIdHelp:
       "Notion で対象データベースを開き、URL の末尾にある ID をコピーしてください。連携 (Integration) を該当 DB に共有することも忘れずに。",

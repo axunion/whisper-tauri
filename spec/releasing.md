@@ -5,7 +5,7 @@
 ## CI
 
 - ローカルと CI の Rust stable がずれると、ローカルだけ通ることがある。`rustup update stable` で追従する。標準設定を優先し、`rust-toolchain.toml` では固定しない
-- macOS の clippy は、Windows / Linux 用の `#[cfg(target_os = ...)]` のコードを検査しない。変更したら CI の結果を見るまで完了としない
+- macOS の clippy は、Windows / Linux 用の `#[cfg(target_os = ...)]` のコードを検査しない。変更したら CI の結果を見るまで完了としない。CI は Linux だけなので、Windows 専用のコードは `release.yml` を build-only で実行して確かめる
 - Linux の依存パッケージは `ci.yml` と `release.yml` で揃える。cpal が ALSA (`libasound2-dev`) を要求する
 - `SOURCE_DATE_EPOCH` と tauri-action の codesign の制約は `.claude/rules/workarounds.md` を参照
 

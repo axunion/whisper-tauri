@@ -185,7 +185,7 @@ export const en: Dictionary = {
       "The saved token and database settings will be removed. You'll need to re-enter them to reconnect.",
     notionToken: "API Token",
     notionTokenStorageNote:
-      "Your token is stored only on this device and never sent anywhere else.",
+      "Your token is stored only on this device and sent only to Notion.",
     notionDatabaseId: "Database ID",
     notionDatabaseIdHelp:
       "Open the target database in Notion and copy the ID from the URL. Don't forget to share your integration with that database.",
