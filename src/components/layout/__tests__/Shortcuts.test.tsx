@@ -3,7 +3,9 @@ import { fireEvent, screen } from "@solidjs/testing-library";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { ParentProps } from "solid-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ja } from "~/i18n/dictionaries/ja";
 import { HISTORY_SEARCH_ID } from "~/lib/constants";
+import { toast } from "~/lib/toast";
 import { renderWithI18n } from "~/test/helpers";
 import { Shortcuts } from "../Shortcuts";
 
@@ -16,6 +18,8 @@ function Where() {
     </p>
   );
 }
+
+vi.mock("~/lib/toast", () => ({ toast: { error: vi.fn() } }));
 
 function Layout(props: ParentProps) {
   return (
@@ -46,6 +50,7 @@ const where = () => screen.getByTestId("where").textContent;
 describe("Shortcuts", () => {
   beforeEach(() => {
     vi.mocked(open).mockReset();
+    vi.mocked(toast.error).mockReset();
   });
 
   it("opens settings on Ctrl+,", async () => {
@@ -135,5 +140,16 @@ describe("Shortcuts", () => {
     fireEvent.keyDown(window, { key: ",", ctrlKey: true, shiftKey: true });
 
     expect(where()).toContain("/ ");
+  });
+
+  it("tells the user when the file dialog could not be opened", async () => {
+    vi.mocked(open).mockRejectedValue("dialog.open not allowed");
+    renderApp();
+
+    fireEvent.keyDown(window, { key: "o", ctrlKey: true });
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(ja.dialog.openFailedToast),
+    );
   });
 });

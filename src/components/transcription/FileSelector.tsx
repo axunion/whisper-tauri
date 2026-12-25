@@ -14,6 +14,7 @@ import { Show } from "solid-js";
 import { useI18n } from "~/i18n";
 import { AUDIO_EXTENSIONS, extractFilename } from "~/lib/constants";
 import { formatDurationColon } from "~/lib/format";
+import { toast } from "~/lib/toast";
 import { cn } from "~/lib/utils";
 import type { FileInfo } from "~/types";
 
@@ -31,6 +32,7 @@ interface FileSelectorProps {
 const FileSelector: Component<FileSelectorProps> = (props) => {
   const { t } = useI18n();
 
+  /** Resolves to null when nothing was picked. */
   function pick<T extends boolean>(multiple: T) {
     return open({
       multiple,
@@ -41,6 +43,10 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
           extensions: AUDIO_EXTENSIONS,
         },
       ],
+    }).catch((e) => {
+      console.error("Failed to open the file dialog:", e);
+      toast.error(t("dialog.openFailedToast"));
+      return null;
     });
   }
 

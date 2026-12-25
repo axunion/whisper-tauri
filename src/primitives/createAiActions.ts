@@ -71,6 +71,20 @@ export function createAiActions(options: CreateAiActionsOptions): AiActions {
     ),
   );
 
+  createEffect(
+    on(
+      session.saveError,
+      (err) => {
+        if (!err) return;
+        // Longer than usual: it asks the user to do something.
+        toast.error(t("textProcessing.historySaveFailedToast"), {
+          duration: 8000,
+        });
+      },
+      { defer: true },
+    ),
+  );
+
   function executeSummarize(): void {
     options.onOpenSummary();
     session.summarize(getResultText()).then((result) => {
