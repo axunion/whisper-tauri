@@ -12,6 +12,8 @@
 
 use tauri::Manager;
 
+#[cfg(test)]
+mod capability_tests;
 pub mod converter;
 pub mod download;
 pub mod history;
