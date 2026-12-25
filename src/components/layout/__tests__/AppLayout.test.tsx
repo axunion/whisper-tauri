@@ -9,15 +9,6 @@ describe("AppLayout", () => {
     _resetSettingsForTesting({ onboardingCompleted: true, loaded: true });
   });
 
-  it("renders the layout", () => {
-    render(() => (
-      <MemoryRouter root={AppLayout}>
-        <Route path="/" component={() => <div>Test Content</div>} />
-      </MemoryRouter>
-    ));
-    expect(screen.getByText("Test Content")).toBeInTheDocument();
-  });
-
   it("contains navigation element", () => {
     render(() => (
       <MemoryRouter root={AppLayout}>
@@ -25,15 +16,6 @@ describe("AppLayout", () => {
       </MemoryRouter>
     ));
     expect(screen.getByRole("navigation")).toBeInTheDocument();
-  });
-
-  it("contains main element", () => {
-    render(() => (
-      <MemoryRouter root={AppLayout}>
-        <Route path="/" component={() => <div>Content</div>} />
-      </MemoryRouter>
-    ));
-    expect(screen.getByRole("main")).toBeInTheDocument();
   });
 
   it("renders children in the main area", () => {

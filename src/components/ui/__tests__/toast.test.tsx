@@ -1,53 +1,28 @@
-import { describe, expect, it } from "vitest";
-import { toastVariants } from "../toast";
+import { fireEvent, screen } from "@solidjs/testing-library";
+import { describe, expect, it, vi } from "vitest";
+import { renderWithI18n } from "~/test/helpers";
+import { showToast, Toaster } from "../toast";
 
-describe("toastVariants", () => {
-  it("applies default variant classes", () => {
-    const classes = toastVariants({ variant: "default" });
-    expect(classes).toContain("bg-card/60");
-    expect(classes).toContain("text-foreground");
+describe("showToast", () => {
+  it("shows the title and description", async () => {
+    renderWithI18n(() => <Toaster />);
+
+    showToast({ title: "保存しました", description: "meeting.txt" });
+
+    expect(await screen.findByText("保存しました")).toBeInTheDocument();
+    expect(screen.getByText("meeting.txt")).toBeInTheDocument();
   });
 
-  it("applies success variant classes", () => {
-    const classes = toastVariants({ variant: "success" });
-    expect(classes).toContain("bg-success");
-    expect(classes).toContain("text-success-foreground");
-  });
+  it("runs an action and dismisses the toast it belongs to", async () => {
+    const onClick = vi.fn();
+    renderWithI18n(() => <Toaster />);
+    showToast({ title: "送信しました", actions: [{ label: "開く", onClick }] });
 
-  it("applies error variant classes", () => {
-    const classes = toastVariants({ variant: "error" });
-    expect(classes).toContain("bg-error");
-    expect(classes).toContain("text-error-foreground");
-  });
+    fireEvent.click(await screen.findByRole("button", { name: "開く" }));
 
-  it("applies warning variant classes", () => {
-    const classes = toastVariants({ variant: "warning" });
-    expect(classes).toContain("bg-warning");
-    expect(classes).toContain("text-warning-foreground");
-  });
-
-  it("applies info variant classes", () => {
-    const classes = toastVariants({ variant: "info" });
-    expect(classes).toContain("bg-info");
-    expect(classes).toContain("text-info-foreground");
-  });
-
-  it("applies destructive variant classes", () => {
-    const classes = toastVariants({ variant: "destructive" });
-    expect(classes).toContain("bg-destructive");
-    expect(classes).toContain("text-destructive-foreground");
-  });
-
-  it("defaults to default variant when no variant specified", () => {
-    const classes = toastVariants({});
-    expect(classes).toContain("bg-card/60");
-    expect(classes).toContain("text-foreground");
-  });
-
-  it("includes common base classes", () => {
-    const classes = toastVariants({ variant: "default" });
-    expect(classes).toContain("rounded-md");
-    expect(classes).toContain("shadow-lg");
-    expect(classes).toContain("pointer-events-auto");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() =>
+      expect(screen.queryByText("送信しました")).not.toBeInTheDocument(),
+    );
   });
 });

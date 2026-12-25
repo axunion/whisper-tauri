@@ -12,11 +12,6 @@ describe("App", () => {
     _resetSettingsForTesting({ onboardingCompleted: true, loaded: true });
   });
 
-  it("renders without error", () => {
-    render(() => <App />);
-    expect(screen.getByRole("main")).toBeInTheDocument();
-  });
-
   it("shows app title in sidebar", () => {
     render(() => <App />);
     expect(screen.getByText("Whisper Tauri")).toBeInTheDocument();

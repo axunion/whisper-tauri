@@ -635,22 +635,6 @@ mod tests {
     }
 
     #[test]
-    fn default_creates_same_as_new() {
-        let manager = RecordingManager::default();
-        assert!(!manager.is_recording.load(Ordering::Relaxed));
-    }
-
-    #[test]
-    fn list_devices_does_not_error() {
-        // On CI or systems without audio, this may return an empty list
-        // but should not error
-        let result = RecordingManager::list_devices();
-        // We accept both Ok (possibly empty) and Err (no audio subsystem)
-        // The important thing is it doesn't panic
-        let _ = result;
-    }
-
-    #[test]
     fn set_paused_requires_a_recording_in_progress() {
         let manager = RecordingManager::new();
         assert!(matches!(

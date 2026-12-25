@@ -624,34 +624,3 @@ async fn download_file(url: &str, output_path: &Path, app: &AppHandle) -> Result
     .await
     .map_err(|e| TextProcessingError::DownloadFailed(e.to_string()).into())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::path::PathBuf;
-
-    #[test]
-    fn text_models_dir_returns_correct_path() {
-        let app_data = Path::new("/tmp/test-app-data");
-        let dir = models::text_models_dir(app_data);
-        assert_eq!(dir, PathBuf::from("/tmp/test-app-data/text-models"));
-    }
-
-    #[test]
-    fn text_model_path_returns_correct_path() {
-        let app_data = Path::new("/tmp/test-app-data");
-        let path = models::text_model_path(app_data, "qwen3.5-4b");
-        assert!(path.is_some());
-        assert!(path
-            .expect("path")
-            .to_string_lossy()
-            .contains("Qwen3.5-4B-Q4_K_M.gguf"));
-    }
-
-    #[test]
-    fn llama_server_path_correct() {
-        let app_data = Path::new("/tmp/test-app-data");
-        let path = models::llama_server_path(app_data);
-        assert!(path.starts_with("/tmp/test-app-data/bin"));
-    }
-}

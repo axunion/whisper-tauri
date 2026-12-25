@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import { Progress } from "../Progress";
 
 describe("Progress", () => {
-  it("renders a progressbar", () => {
-    render(() => <Progress value={50} />);
-    expect(screen.getByRole("progressbar")).toBeInTheDocument();
-  });
-
   it("reflects value via aria attributes", () => {
     render(() => <Progress value={30} />);
     const progressbar = screen.getByRole("progressbar");

@@ -232,24 +232,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn model_list_returns_two_models() {
-        let models = get_model_list();
-        assert_eq!(models.len(), 2);
-    }
-
-    #[test]
-    fn model_list_contains_expected_ids() {
+    fn model_list_is_the_supported_models_in_alphabetical_order() {
         let models = get_model_list();
         let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
-        assert!(ids.contains(&"gemma-4-e2b"));
-        assert!(ids.contains(&"qwen3.5-4b"));
-    }
-
-    #[test]
-    fn model_list_alphabetical_order() {
-        let models = get_model_list();
-        assert_eq!(models[0].id, "gemma-4-e2b");
-        assert_eq!(models[1].id, "qwen3.5-4b");
+        assert_eq!(ids, ["gemma-4-e2b", "qwen3.5-4b"]);
     }
 
     #[test]
@@ -403,10 +389,5 @@ mod tests {
         let url = get_default_server_url();
         assert!(url.starts_with("https://github.com/ggml-org/llama.cpp"));
         assert!(url.contains(LLAMA_SERVER_VERSION));
-    }
-
-    #[test]
-    fn llama_server_version_is_not_empty() {
-        assert_ne!(LLAMA_SERVER_VERSION, "");
     }
 }

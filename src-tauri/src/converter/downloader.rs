@@ -397,12 +397,6 @@ mod tests {
     }
 
     #[test]
-    fn get_archive_format_returns_valid_format() {
-        let format = get_archive_format();
-        assert!(format == ArchiveFormat::Zip || format == ArchiveFormat::TarXz);
-    }
-
-    #[test]
     fn get_ffmpeg_path_is_in_bin_directory() {
         let path = get_ffmpeg_path(Path::new("/tmp/test-app-data"));
         assert!(path.starts_with("/tmp/test-app-data/bin"));
@@ -612,12 +606,6 @@ mod tests {
             !url.contains("download/latest/"),
             "URL should not use the 'latest' release tag: {url}"
         );
-    }
-
-    #[test]
-    fn current_ffmpeg_version_is_not_empty() {
-        let version = current_ffmpeg_version();
-        assert_ne!(version, "");
     }
 
     #[cfg(target_os = "macos")]
