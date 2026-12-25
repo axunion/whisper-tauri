@@ -66,12 +66,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn acquire_and_release_does_not_panic() {
-        let mut guard = SleepGuard::acquire();
-        guard.release();
-    }
-
-    #[test]
     fn double_release_does_not_panic() {
         let mut guard = SleepGuard::acquire();
         guard.release();

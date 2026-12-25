@@ -2,9 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NotionDatabaseInfo, NotionSettings } from "~/types";
 
-// createNotionSettings holds module-level singleton state without a test
-// reset hook, so each test re-imports a fresh module instance to stay
-// self-contained. The @tauri-apps/api/core mock survives vi.resetModules().
+// Each test re-imports the module to start from the state the app starts with;
+// the reset hook would hide a wrong initial value. The @tauri-apps/api/core
+// mock survives vi.resetModules().
 async function freshNotionSettings() {
   vi.resetModules();
   const { createNotionSettings } = await import("../createNotionSettings");

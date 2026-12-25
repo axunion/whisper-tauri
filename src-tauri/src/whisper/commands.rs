@@ -348,12 +348,4 @@ mod tests {
             PathBuf::from("/tmp/test-app-data/models/ggml-silero-v5.1.2.bin")
         );
     }
-
-    #[test]
-    fn vad_model_path_is_in_models_dir() {
-        let app_data = Path::new("/tmp/test-app-data");
-        let path = vad_model_path(app_data);
-        let dir = models_dir(app_data);
-        assert!(path.starts_with(&dir));
-    }
 }

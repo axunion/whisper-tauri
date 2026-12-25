@@ -176,28 +176,12 @@ mod tests {
     // --- get_model_list ---
 
     #[test]
-    fn get_model_list_returns_non_empty() {
-        let models = get_model_list();
-        assert_ne!(models.len(), 0);
-    }
-
-    #[test]
     fn get_model_list_contains_only_recommended_models() {
         let models = get_model_list();
         let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
         assert!(ids.contains(&"small"));
         assert!(ids.contains(&"large-v3-turbo"));
         assert_eq!(ids.len(), 2);
-    }
-
-    #[test]
-    fn get_model_list_excludes_legacy_models() {
-        let models = get_model_list();
-        let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
-        assert!(!ids.contains(&"tiny"));
-        assert!(!ids.contains(&"base"));
-        assert!(!ids.contains(&"medium"));
-        assert!(!ids.contains(&"large-v3"));
     }
 
     #[test]

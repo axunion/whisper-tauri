@@ -283,15 +283,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires network socket binding"]
-    fn find_free_port_returns_different_ports() {
-        let port1 = find_free_port().expect("port 1");
-        let port2 = find_free_port().expect("port 2");
-        assert!(port1 > 0);
-        assert!(port2 > 0);
-    }
-
-    #[test]
     fn num_threads_returns_reasonable_value() {
         let threads = num_threads();
         assert!(threads >= 1);

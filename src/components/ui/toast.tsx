@@ -236,5 +236,4 @@ export {
   ToastDescription,
   Toaster,
   ToastTitle,
-  toastVariants,
 };
