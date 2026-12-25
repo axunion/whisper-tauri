@@ -1,4 +1,3 @@
-import { MemoryRouter, Route } from "@solidjs/router";
 import { fireEvent, screen } from "@solidjs/testing-library";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
@@ -9,7 +8,7 @@ import { _resetRecordingForTesting } from "~/primitives/createRecording";
 import { _resetSettingsForTesting } from "~/primitives/createSettings";
 import { _resetTranscriptionJobForTesting } from "~/primitives/createTranscriptionJob";
 import { _resetWhisperForTesting } from "~/primitives/createWhisper";
-import { renderWithI18n } from "~/test/helpers";
+import { openTab, renderWithRouter } from "~/test/helpers";
 import type { ModelInfo, TranscriptionResult } from "~/types";
 import Transcription from "../Transcription";
 
@@ -52,11 +51,7 @@ function mockBackend(handlers: Record<string, Handler> = {}) {
 }
 
 function renderPage() {
-  return renderWithI18n(() => (
-    <MemoryRouter>
-      <Route path="/" component={Transcription} />
-    </MemoryRouter>
-  ));
+  return renderWithRouter(() => <Transcription />);
 }
 
 const startButton = () =>
@@ -218,9 +213,7 @@ describe("Transcription page", () => {
     await startButton();
     expect(invoke).not.toHaveBeenCalledWith("list_audio_devices");
 
-    const recordTab = screen.getByRole("tab", { name: ja.recording.recordTab });
-    fireEvent.mouseDown(recordTab);
-    fireEvent.click(recordTab);
+    openTab(ja.recording.recordTab);
 
     expect(invoke).toHaveBeenCalledWith("list_audio_devices");
   });

@@ -2,9 +2,9 @@ import { fireEvent, screen, within } from "@solidjs/testing-library";
 import { invoke } from "@tauri-apps/api/core";
 import { describe, expect, it, vi } from "vitest";
 import { ja } from "~/i18n/dictionaries/ja";
-import { createNotionSettings } from "~/primitives/createNotionSettings";
+import { _resetNotionSettingsForTesting } from "~/primitives/createNotionSettings";
 import { renderWithI18n } from "~/test/helpers";
-import type { NotionSettings } from "~/types";
+import type { NotionDatabaseInfo, NotionSettings } from "~/types";
 import NotionIntegration from "../NotionIntegration";
 
 const disconnected: NotionSettings = {
@@ -21,17 +21,18 @@ const connected: NotionSettings = {
   titleProperty: "Name",
 };
 
+const connectionOk = (): NotionDatabaseInfo => ({
+  id: "db-1",
+  title: "Notes",
+  titleProperty: "Name",
+});
+
 /** Puts the settings singleton in a known state, then installs the backend. */
-async function setUp(
+function setUp(
   settings: NotionSettings,
   handlers: Record<string, () => unknown> = {},
 ) {
-  vi.mocked(invoke).mockReset();
-  vi.mocked(invoke).mockResolvedValue(settings);
-  const notion = createNotionSettings();
-  await notion.load();
-  await notion.update(settings);
-  notion.clearError();
+  _resetNotionSettingsForTesting({ ...settings, loaded: true });
   vi.mocked(invoke).mockReset();
   vi.mocked(invoke).mockImplementation(async (command: string) =>
     handlers[command]?.(),
@@ -56,12 +57,8 @@ function openFormAndFill(token: string, databaseId: string) {
 
 describe("NotionIntegration", () => {
   it("saves the trimmed credentials after the connection test passes", async () => {
-    await setUp(disconnected, {
-      notion_test_connection: () => ({
-        id: "db-1",
-        title: "Notes",
-        titleProperty: "Name",
-      }),
+    setUp(disconnected, {
+      notion_test_connection: connectionOk,
     });
     openFormAndFill("  secret-token ", " db-1 ");
 
@@ -76,7 +73,7 @@ describe("NotionIntegration", () => {
   });
 
   it("shows why the connection failed and saves nothing", async () => {
-    await setUp(disconnected, {
+    setUp(disconnected, {
       notion_test_connection: () => {
         throw { code: "NETWORK_ERROR", message: "Unauthorized" };
       },
@@ -94,12 +91,8 @@ describe("NotionIntegration", () => {
   });
 
   it("keeps the entered credentials on screen when saving them fails", async () => {
-    await setUp(disconnected, {
-      notion_test_connection: () => ({
-        id: "db-1",
-        title: "Notes",
-        titleProperty: "Name",
-      }),
+    setUp(disconnected, {
+      notion_test_connection: connectionOk,
       notion_set_settings: () => {
         throw { code: "NETWORK_ERROR", message: "disk full" };
       },
@@ -113,16 +106,16 @@ describe("NotionIntegration", () => {
     expect(databaseField()).toHaveValue("db-1");
   });
 
-  it("requires both fields to be more than whitespace", async () => {
-    await setUp(disconnected);
+  it("requires both fields to be more than whitespace", () => {
+    setUp(disconnected);
 
     openFormAndFill("secret-token", "   ");
 
     expect(submitButton()).toBeDisabled();
   });
 
-  it("masks the token until the user asks to see it", async () => {
-    await setUp(connected);
+  it("masks the token until the user asks to see it", () => {
+    setUp(connected);
     fireEvent.click(
       screen.getByRole("button", { name: ja.settings.notionEditConnection }),
     );
@@ -136,7 +129,7 @@ describe("NotionIntegration", () => {
   });
 
   it("clears the stored credentials only after the disconnect is confirmed", async () => {
-    await setUp(connected);
+    setUp(connected);
     fireEvent.click(
       screen.getByRole("button", { name: ja.settings.notionDisconnect }),
     );

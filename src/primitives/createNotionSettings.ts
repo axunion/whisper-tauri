@@ -100,3 +100,14 @@ const notionSettingsInstance = {
 export function createNotionSettings() {
   return notionSettingsInstance;
 }
+
+/** @internal Reset singleton state for testing only. */
+export function _resetNotionSettingsForTesting(
+  overrides?: Partial<NotionSettings> & { loaded?: boolean },
+): void {
+  const { loaded = false, ...rest } = overrides ?? {};
+  setSettings({ ...DEFAULT_NOTION_SETTINGS, ...rest });
+  setIsLoaded(loaded);
+  setError(null);
+  loadPromise = null;
+}

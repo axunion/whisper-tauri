@@ -5,7 +5,7 @@ import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ja } from "~/i18n/dictionaries/ja";
 import { toast } from "~/lib/toast";
-import { renderWithRouter } from "~/test/helpers";
+import { openTab, renderWithRouter } from "~/test/helpers";
 import type { TranscriptionResult } from "~/types";
 import { ResultViewer } from "../ResultViewer";
 
@@ -14,7 +14,6 @@ vi.mock("~/lib/toast", () => ({
     success: vi.fn(),
     warning: vi.fn(),
     error: vi.fn(),
-    info: vi.fn(),
   },
 }));
 
@@ -88,9 +87,7 @@ describe("ResultViewer audio playback", () => {
         audio={{ src: "asset://localhost/audio/a.wav" }}
       />
     ));
-    const timelineTab = screen.getByRole("tab", { name: "タイムライン" });
-    fireEvent.mouseDown(timelineTab);
-    fireEvent.click(timelineTab);
+    openTab(ja.result.timelineTab);
 
     fireEvent.click(
       screen.getByRole("button", { name: /transcription result/ }),
@@ -107,9 +104,7 @@ describe("ResultViewer audio playback", () => {
     ));
     expect(container.querySelector("audio")).toBeNull();
 
-    const timelineTab = screen.getByRole("tab", { name: "タイムライン" });
-    fireEvent.mouseDown(timelineTab);
-    fireEvent.click(timelineTab);
+    openTab(ja.result.timelineTab);
 
     expect(
       screen.queryByRole("button", { name: /transcription result/ }),
@@ -192,11 +187,7 @@ describe("ResultViewer save and copy", () => {
   it("copies the content of the tab on screen", async () => {
     vi.mocked(writeText).mockResolvedValue(undefined);
     renderViewer();
-    const timelineTab = screen.getByRole("tab", {
-      name: ja.result.timelineTab,
-    });
-    fireEvent.mouseDown(timelineTab);
-    fireEvent.click(timelineTab);
+    openTab(ja.result.timelineTab);
 
     fireEvent.click(screen.getByRole("button", { name: ja.result.copy }));
 

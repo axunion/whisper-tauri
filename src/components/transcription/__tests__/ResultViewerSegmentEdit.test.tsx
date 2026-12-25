@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@solidjs/testing-library";
 import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithRouter } from "~/test/helpers";
+import { openTab, renderWithRouter } from "~/test/helpers";
 import type { TranscriptionResult } from "~/types";
 import { ResultViewer } from "../ResultViewer";
 
@@ -41,12 +41,6 @@ function mockBackend(summarized: unknown = storedSummary): void {
   vi.mocked(invoke).mockImplementation(
     async (command: string) => responses[command],
   );
-}
-
-function openTab(name: string): void {
-  const tab = screen.getByRole("tab", { name });
-  fireEvent.mouseDown(tab);
-  fireEvent.click(tab);
 }
 
 function editFirstSegmentInTimeline(newText: string): void {

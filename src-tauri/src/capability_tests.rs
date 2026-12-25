@@ -5,41 +5,38 @@
 //! Scopes (which paths a file command may touch) and `deny-*` permissions are
 //! not checked here.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use serde_json::Value;
+use tauri::utils::acl::{capability::Capability, manifest::Manifest, resolved::Resolved};
+use tauri::utils::platform::Target;
 
 /// The IPC commands behind each API the frontend uses, as `<module>#<name>`.
 /// Methods of the objects returned by `getCurrentWindow` and
 /// `getCurrentWebview` are listed under the module that exports the getter.
 const API_COMMANDS: &[(&str, &[&str])] = &[
-    ("api/app#getVersion", &["core:app|version"]),
+    ("api/app#getVersion", &["app|version"]),
     // Commands of the app itself need no permission.
     ("api/core#convertFileSrc", &[]),
     ("api/core#invoke", &[]),
-    ("api/event#*", &["core:event|listen", "core:event|unlisten"]),
+    ("api/event#*", &["event|listen", "event|unlisten"]),
     ("api/webview#getCurrentWebview", &[]),
     (
         "api/webview#onDragDropEvent",
-        &["core:event|listen", "core:event|unlisten"],
+        &["event|listen", "event|unlisten"],
     ),
     ("api/window#LogicalSize", &[]),
-    ("api/window#center", &["core:window|center"]),
+    ("api/window#center", &["window|center"]),
     ("api/window#getCurrentWindow", &[]),
-    ("api/window#isFocused", &["core:window|is_focused"]),
+    ("api/window#isFocused", &["window|is_focused"]),
     // The API destroys the window itself once the handler lets the close pass.
     (
         "api/window#onCloseRequested",
-        &[
-            "core:event|listen",
-            "core:event|unlisten",
-            "core:window|destroy",
-        ],
+        &["event|listen", "event|unlisten", "window|destroy"],
     ),
-    ("api/window#setMinSize", &["core:window|set_min_size"]),
-    ("api/window#setSize", &["core:window|set_size"]),
-    ("api/window#show", &["core:window|show"]),
+    ("api/window#setMinSize", &["window|set_min_size"]),
+    ("api/window#setSize", &["window|set_size"]),
+    ("api/window#show", &["window|show"]),
     (
         "plugin-clipboard-manager#writeText",
         &["clipboard-manager|write_text"],
@@ -102,77 +99,55 @@ fn used_apis(source: &str) -> BTreeSet<String> {
         ("api/window", "getCurrentWindow()"),
         ("api/webview", "getCurrentWebview()"),
     ] {
-        let mut receivers = vec![getter];
-        for (at, _) in source.match_indices(getter) {
-            // `const win = getCurrentWindow();`, with or without a type.
-            if !source[at + getter.len()..].starts_with(';') {
-                continue;
-            }
-            if let Some(binding) = source[..at].trim_end().strip_suffix('=') {
-                let declared = binding.rsplit("const ").next().unwrap();
-                receivers.push(declared.split(|c| !is_ident(c)).next().unwrap());
-            }
-        }
-        for receiver in receivers {
-            for (at, _) in source.match_indices(receiver) {
-                // The formatter may put the dot on the next line.
-                let after = source[at + receiver.len()..].trim_start();
-                let Some(call) = after.strip_prefix('.') else {
-                    continue;
-                };
-                if source[..at].ends_with(is_ident) {
-                    continue;
-                }
-                let method = call.split(|c| !is_ident(c)).next().unwrap();
-                apis.insert(format!("{module}#{method}"));
-            }
+        for method in called_methods(source, getter) {
+            apis.insert(format!("{module}#{method}"));
         }
     }
     apis
 }
 
-/// Adds the commands `permission` allows, following permission sets.
-/// `plugin` is the one an unprefixed permission belongs to.
-fn collect_allowed(
-    manifests: &Value,
-    plugin: &str,
-    permission: &str,
-    allowed: &mut BTreeSet<String>,
-) {
-    let (plugin, name) = permission.rsplit_once(':').unwrap_or((plugin, permission));
-    let manifest = &manifests[plugin];
-    let set = if name == "default" {
-        &manifest["default_permission"]
-    } else {
-        &manifest["permission_sets"][name]
-    };
-    if let Some(members) = set["permissions"].as_array() {
-        for member in members {
-            collect_allowed(manifests, plugin, member.as_str().unwrap(), allowed);
+/// The methods a source calls on the object `getter` returns, directly or
+/// through a `const`.
+fn called_methods<'a>(source: &'a str, getter: &'a str) -> BTreeSet<&'a str> {
+    let mut receivers = vec![getter];
+    for (at, _) in source.match_indices(getter) {
+        // `const win = getCurrentWindow();`, with or without a type.
+        if !source[at + getter.len()..].starts_with(';') {
+            continue;
         }
-        return;
+        if let Some(binding) = source[..at].trim_end().strip_suffix('=') {
+            let declared = binding.rsplit("const ").next().unwrap();
+            receivers.push(declared.split(|c| !is_ident(c)).next().unwrap());
+        }
     }
-    let commands = manifest["permissions"][name]["commands"]["allow"].as_array();
-    for command in commands.into_iter().flatten() {
-        allowed.insert(format!("{plugin}|{}", command.as_str().unwrap()));
+    let mut methods = BTreeSet::new();
+    for receiver in receivers {
+        for (at, _) in source.match_indices(receiver) {
+            // The formatter may put the dot on the next line.
+            let after = source[at + receiver.len()..].trim_start();
+            let Some(call) = after.strip_prefix('.') else {
+                continue;
+            };
+            if !source[..at].ends_with(is_ident) {
+                methods.insert(call.split(|c| !is_ident(c)).next().unwrap());
+            }
+        }
     }
-}
-
-fn read_json(path: &Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    methods
 }
 
 #[test]
 fn capabilities_allow_every_api_the_frontend_uses() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     // Written by the build script from the plugins' own permission files.
-    let manifests = read_json(&Path::new(env!("OUT_DIR")).join("acl-manifests.json"));
-    let capability = read_json(&root.join("capabilities/default.json"));
-    let mut allowed = BTreeSet::new();
-    for permission in capability["permissions"].as_array().unwrap() {
-        let identifier = permission["identifier"].as_str().or(permission.as_str());
-        collect_allowed(&manifests, "", identifier.unwrap(), &mut allowed);
-    }
+    let manifests = std::fs::read(Path::new(env!("OUT_DIR")).join("acl-manifests.json")).unwrap();
+    let manifests: BTreeMap<String, Manifest> = serde_json::from_slice(&manifests).unwrap();
+    let capability = std::fs::read(root.join("capabilities/default.json")).unwrap();
+    let capability: Capability = serde_json::from_slice(&capability).unwrap();
+    let capabilities = BTreeMap::from([(capability.identifier.clone(), capability)]);
+    let allowed = Resolved::resolve(&manifests, capabilities, Target::current())
+        .unwrap()
+        .allowed_commands;
 
     let mut sources = Vec::new();
     read_sources(&root.join("../src"), &mut sources);
@@ -185,7 +160,7 @@ fn capabilities_allow_every_api_the_frontend_uses() {
             Some((_, commands)) => problems.extend(
                 commands
                     .iter()
-                    .filter(|command| !allowed.contains(**command))
+                    .filter(|command| !allowed.contains_key(&format!("plugin:{command}")))
                     .map(|command| {
                         format!("{api}: {command} is not allowed by capabilities/default.json")
                     }),
@@ -203,15 +178,14 @@ fn capabilities_allow_every_api_the_frontend_uses() {
 }
 
 #[test]
-fn used_apis_finds_methods_however_the_call_is_written() {
-    let window_import = "import { getCurrentWindow } from \"@tauri-apps/api/window\";\n";
-    for call in [
+fn called_methods_finds_methods_however_the_call_is_written() {
+    for source in [
         "getCurrentWindow().setTitle(x);",
         "getCurrentWindow()\n  .setTitle(x)\n  .catch(log);",
         "const win = getCurrentWindow();\nawait win.setTitle(x);",
         "const win: Window = getCurrentWindow();\nwin\n  .setTitle(x);",
     ] {
-        let apis = used_apis(&format!("{window_import}{call}"));
-        assert!(apis.contains("api/window#setTitle"), "missed in: {call}");
+        let methods = called_methods(source, "getCurrentWindow()");
+        assert!(methods.contains("setTitle"), "missed in: {source}");
     }
 }
