@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { parseSummaryContent } from "../createAiSession";
+import { invoke } from "@tauri-apps/api/core";
+import { createRoot } from "solid-js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { StructuredSummary } from "~/types";
+import { createAiSession, parseSummaryContent } from "../createAiSession";
 
 describe("parseSummaryContent", () => {
   it("parses a fully-populated JSON summary", () => {
@@ -53,5 +56,153 @@ describe("parseSummaryContent", () => {
     const parsed = parseSummaryContent("");
     expect(parsed.headline).toBe("");
     expect(parsed.tldr).toBe("");
+  });
+});
+
+describe("createAiSession", () => {
+  const summary: StructuredSummary = {
+    headline: "Headline",
+    tldr: "Recap.",
+    keywords: [],
+    actionItems: [],
+    keyPoints: [],
+  };
+
+  function mockBackend(handlers: Record<string, () => unknown>) {
+    vi.mocked(invoke).mockImplementation(async (command: string) =>
+      handlers[command]?.(),
+    );
+  }
+
+  /** Runs `body` with a session for the given entry, disposing it afterwards. */
+  async function withSession(
+    historyId: string | undefined,
+    body: (session: ReturnType<typeof createAiSession>) => Promise<void>,
+  ) {
+    const { session, dispose } = createRoot((dispose) => ({
+      session: createAiSession(() => historyId),
+      dispose,
+    }));
+    try {
+      await body(session);
+    } finally {
+      dispose();
+    }
+  }
+
+  beforeEach(() => {
+    vi.mocked(invoke).mockReset();
+  });
+
+  it("restores the summary and cleaned text saved with the entry", async () => {
+    mockBackend({
+      history_get_all_ai_content: () => [
+        { contentType: "summary", text: JSON.stringify(summary) },
+        { contentType: "cleanText", text: "Cleaned." },
+      ],
+    });
+
+    await withSession("entry-1", async (session) => {
+      await vi.waitFor(() =>
+        expect(session.cleanTextResult()).toBe("Cleaned."),
+      );
+      expect(session.summaryResult()).toEqual(summary);
+    });
+  });
+
+  it("saves a new summary under the entry it was made from", async () => {
+    mockBackend({
+      history_get_all_ai_content: () => [],
+      text_processing_summarize: () => summary,
+    });
+
+    await withSession("entry-1", async (session) => {
+      await session.summarize("transcript");
+
+      expect(session.summaryResult()).toEqual(summary);
+      expect(invoke).toHaveBeenCalledWith("history_save_ai_content", {
+        params: expect.objectContaining({
+          historyId: "entry-1",
+          contentType: "summary",
+          text: JSON.stringify(summary),
+        }),
+      });
+    });
+  });
+
+  it("shows cleaned text without saving it when there is no entry", async () => {
+    mockBackend({ text_processing_clean_text: () => "Cleaned." });
+
+    await withSession(undefined, async (session) => {
+      await session.cleanText("transcript");
+
+      expect(session.cleanTextResult()).toBe("Cleaned.");
+      expect(invoke).not.toHaveBeenCalledWith(
+        "history_save_ai_content",
+        expect.anything(),
+      );
+    });
+  });
+
+  it("keeps the previous result and reports the error when a rerun fails", async () => {
+    let attempts = 0;
+    mockBackend({
+      text_processing_clean_text: () => {
+        attempts += 1;
+        if (attempts === 1) return "Cleaned.";
+        throw { code: "INFERENCE_ERROR", message: "out of memory" };
+      },
+    });
+
+    await withSession(undefined, async (session) => {
+      await session.cleanText("transcript");
+      await session.cleanText("transcript");
+
+      expect(session.cleanTextResult()).toBe("Cleaned.");
+      expect(session.error()?.code).toBe("INFERENCE_ERROR");
+      expect(session.isProcessing()).toBe(false);
+    });
+  });
+
+  it("runs one extraction at a time", async () => {
+    let finish: (value: StructuredSummary) => void = () => {};
+    const pending = new Promise<StructuredSummary>((resolve) => {
+      finish = resolve;
+    });
+    mockBackend({ text_processing_summarize: () => pending });
+
+    await withSession(undefined, async (session) => {
+      const running = session.summarize("transcript");
+
+      expect(await session.cleanText("transcript")).toBeNull();
+      expect(session.currentOperation()).toBe("summary");
+      expect(invoke).not.toHaveBeenCalledWith(
+        "text_processing_clean_text",
+        expect.anything(),
+      );
+
+      finish(summary);
+      await running;
+      expect(session.currentOperation()).toBeNull();
+    });
+  });
+
+  it("saves a generated title under the entry", async () => {
+    mockBackend({
+      history_get_all_ai_content: () => [],
+      text_processing_generate_title: () => "Weekly sync",
+    });
+
+    await withSession("entry-1", async (session) => {
+      expect(await session.generateTitle("transcript")).toBe("Weekly sync");
+
+      expect(invoke).toHaveBeenCalledWith("history_save_ai_content", {
+        params: expect.objectContaining({
+          historyId: "entry-1",
+          contentType: "title",
+          text: "Weekly sync",
+        }),
+      });
+    });
   });
 });
