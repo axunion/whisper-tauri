@@ -15,7 +15,7 @@ export const HelpHint: Component<HelpHintProps> = (props) => {
   return (
     <PopoverPrimitive.Root>
       <PopoverPrimitive.Trigger
-        class="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="-m-1 inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={t("common.helpHintLabel")}
       >
         <FiHelpCircle class="size-3.5" />

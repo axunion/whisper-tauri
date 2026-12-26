@@ -22,6 +22,8 @@ export interface AiSession {
   currentOperation: Accessor<AiOperation>;
   inferenceProgress: Accessor<InferenceProgress | null>;
   error: Accessor<AppError | null>;
+  /** Set when a finished summary or cleaned text could not be saved to history. */
+  saveError: Accessor<AppError | null>;
 
   // Actions
   summarize: (text: string) => Promise<StructuredSummary | null>;
@@ -98,6 +100,7 @@ export function createAiSession(
   const [currentOperation, setCurrentOperation] =
     createSignal<AiOperation>(null);
   const [error, setError] = createSignal<AppError | null>(null);
+  const [saveError, setSaveError] = createSignal<AppError | null>(null);
 
   const inferenceProgress = (): InferenceProgress | null =>
     isProcessing() ? tp.inferenceProgress() : null;
@@ -152,7 +155,12 @@ export function createAiSession(
         ...(optionsJson !== undefined && { optionsJson }),
         textModelId: modelId,
       })
-      .catch(console.error);
+      .catch((e) => {
+        console.error(e);
+        // A title reaches the entry through a rename, which reports its own
+        // failure; losing this copy of it costs the user nothing.
+        if (contentType !== "title") setSaveError(parseError(e));
+      });
   }
 
   async function runExtraction<TResult>(
@@ -167,6 +175,7 @@ export function createAiSession(
     setIsProcessing(true);
     setCurrentOperation(operation);
     setError(null);
+    setSaveError(null);
     try {
       const modelId = tp.effectiveModelId();
       const result = await run(text, modelId ?? null);
@@ -235,6 +244,7 @@ export function createAiSession(
     currentOperation,
     inferenceProgress,
     error,
+    saveError,
     summarize,
     cleanText,
     generateTitle,

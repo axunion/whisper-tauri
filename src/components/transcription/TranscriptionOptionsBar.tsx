@@ -43,7 +43,7 @@ export function TranscriptionOptionsBar(props: TranscriptionOptionsBarProps) {
           </p>
         }
       >
-        <div class="grid grid-cols-[2fr_2fr_auto_3fr] gap-3">
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-3 @min-[40rem]:grid-cols-[2fr_2fr_auto_3fr]">
           <div class="space-y-3">
             <span class="text-xs font-medium text-muted-foreground">
               {t("transcription.model")}
@@ -125,7 +125,7 @@ export function TranscriptionOptionsBar(props: TranscriptionOptionsBarProps) {
               {t("settings.vadEnabled")}
             </Checkbox>
           </div>
-          <div class="flex items-end">
+          <div class="col-span-full flex items-end @min-[40rem]:col-span-1">
             <Button
               class="h-11 w-full"
               disabled={!props.canStart}

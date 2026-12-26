@@ -107,15 +107,13 @@ async function fetchModels(): Promise<void> {
   try {
     const result = await commands.textProcessingListModels();
     setModels(result);
-    // Restore selection from settings if not yet set
+    // Without a usable saved choice, show the first downloaded model: it is
+    // the one the backend picks when none is named.
     if (!selectedModelId()) {
+      const downloaded = result.filter((m) => m.downloaded);
       const savedId = createSettings().textModelId();
-      if (savedId) {
-        const exists = result.some((m) => m.id === savedId && m.downloaded);
-        if (exists) {
-          setSelectedModelId(savedId);
-        }
-      }
+      const pick = downloaded.find((m) => m.id === savedId) ?? downloaded[0];
+      if (pick) setSelectedModelId(pick.id);
     }
     modelsLoaded = true;
   } catch (e) {
@@ -200,13 +198,9 @@ async function deleteModel(modelId: string): Promise<boolean> {
       setSelectedModelId(null);
     }
     await fetchModels();
+    // fetchModels has picked the next model, if any; save that choice.
     if (wasSelected) {
-      const next = models().find((m) => m.downloaded);
-      if (next) {
-        selectModel(next.id);
-      } else {
-        createSettings().update({ textModelId: null });
-      }
+      createSettings().update({ textModelId: selectedModelId() });
     }
     return true;
   } catch (e) {

@@ -205,4 +205,63 @@ describe("createAiSession", () => {
       });
     });
   });
+
+  it("keeps the result and reports that it could not be saved", async () => {
+    mockBackend({
+      history_get_all_ai_content: () => [],
+      text_processing_summarize: () => summary,
+      history_save_ai_content: () => {
+        throw { code: "UNKNOWN_ERROR", message: "Database error: disk full" };
+      },
+    });
+
+    await withSession("entry-1", async (session) => {
+      await session.summarize("transcript");
+
+      await vi.waitFor(() =>
+        expect(session.saveError()?.details).toBe("Database error: disk full"),
+      );
+      expect(session.summaryResult()).toEqual(summary);
+      // The AI run itself succeeded.
+      expect(session.error()).toBeNull();
+    });
+  });
+
+  it("clears the save error once a rerun is saved", async () => {
+    let attempts = 0;
+    mockBackend({
+      history_get_all_ai_content: () => [],
+      text_processing_clean_text: () => "Cleaned.",
+      history_save_ai_content: () => {
+        attempts += 1;
+        if (attempts === 1) throw "Database error: locked";
+      },
+    });
+
+    await withSession("entry-1", async (session) => {
+      await session.cleanText("transcript");
+      await vi.waitFor(() => expect(session.saveError()).not.toBeNull());
+
+      await session.cleanText("transcript");
+
+      expect(session.saveError()).toBeNull();
+    });
+  });
+
+  it("does not report a title whose copy could not be saved", async () => {
+    mockBackend({
+      history_get_all_ai_content: () => [],
+      text_processing_generate_title: () => "Weekly sync",
+      history_save_ai_content: () => {
+        throw "Database error: disk full";
+      },
+    });
+
+    await withSession("entry-1", async (session) => {
+      expect(await session.generateTitle("transcript")).toBe("Weekly sync");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(session.saveError()).toBeNull();
+    });
+  });
 });

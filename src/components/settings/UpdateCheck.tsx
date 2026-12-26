@@ -1,9 +1,9 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { FiExternalLink } from "solid-icons/fi";
 import { Match, Switch } from "solid-js";
 import { Button } from "~/components/ui/Button";
 import { SectionRow } from "~/components/ui/SectionRow";
 import { useI18n } from "~/i18n";
+import { openInBrowser } from "~/lib/openInBrowser";
 import { createUpdateCheck } from "~/primitives/createUpdateCheck";
 
 const RELEASES_URL = "https://github.com/axunion/whisper-tauri/releases/latest";
@@ -58,7 +58,7 @@ export default function UpdateCheck() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => void openUrl(RELEASES_URL)}
+                onClick={() => openInBrowser(RELEASES_URL, t)}
               >
                 <FiExternalLink />
                 {t("settings.appUpdateOpenReleases")}
@@ -67,7 +67,7 @@ export default function UpdateCheck() {
           )}
         </Match>
         <Match when={updateCheck.status().state === "error"}>
-          <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-error-foreground">
             {t("settings.appUpdateCheckFailed")}
           </div>
         </Match>

@@ -1,12 +1,25 @@
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import solid from "vite-plugin-solid";
 
 const host = process.env.TAURI_DEV_HOST;
 
+/** `pnpm dev:mock`: loads the in-memory backend ahead of the app. */
+const mockBackend: Plugin = {
+  name: "mock-backend",
+  apply: (_config, { command, mode }) => command === "serve" && mode === "mock",
+  transformIndexHtml: () => [
+    {
+      tag: "script",
+      attrs: { type: "module", src: "/src/mock/main.ts" },
+      injectTo: "head-prepend",
+    },
+  ],
+};
+
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [solid()],
+  plugins: [solid(), mockBackend],
 
   resolve: {
     alias: {

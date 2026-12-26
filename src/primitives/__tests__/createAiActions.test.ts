@@ -90,6 +90,7 @@ function makeSession(overrides: Partial<AiSession> = {}): AiSession {
     currentOperation: () => null,
     inferenceProgress: () => null,
     error: () => null,
+    saveError: () => null,
     summarize: vi.fn(async () => summaryFixture),
     cleanText: vi.fn(async () => "cleaned text"),
     generateTitle: vi.fn(async () => "Generated title"),
@@ -281,6 +282,24 @@ describe("createAiActions", () => {
         await flushPromises();
 
         expect(toast.error).toHaveBeenCalledWith("errors.inferenceError");
+        dispose();
+      });
+    });
+
+    it("should say so when a finished result could not be saved to history", async () => {
+      await createRoot(async (dispose) => {
+        const [saveError, setSaveError] = createSignal<AppError | null>(null);
+        createAiActions(makeOptions({ session: makeSession({ saveError }) }));
+        // Let the effect's initial tracking run flush before triggering.
+        await flushPromises();
+
+        setSaveError(parseError("Database error: disk full"));
+        await flushPromises();
+
+        expect(toast.error).toHaveBeenCalledWith(
+          "textProcessing.historySaveFailedToast",
+          { duration: 8000 },
+        );
         dispose();
       });
     });

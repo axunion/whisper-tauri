@@ -1,9 +1,11 @@
 import { MemoryRouter, Route, useNavigate } from "@solidjs/router";
-import { render } from "@solidjs/testing-library";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { invoke } from "@tauri-apps/api/core";
 import { onMount } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/i18n";
+import { ja } from "~/i18n/dictionaries/ja";
+import { _resetSettingsForTesting } from "~/primitives/createSettings";
 import type { SettingsSection } from "~/types";
 import Settings from "../Settings";
 
@@ -78,4 +80,18 @@ describe("Settings page sections", () => {
     await vi.waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(scrolled).toEqual([]);
   });
+
+  it.each([ja.settings.vadEnabled, ja.settings.notifyOnComplete])(
+    "toggles the %s checkbox when its name is clicked",
+    async (name) => {
+      _resetSettingsForTesting({ loaded: true });
+      renderSettings();
+      const checkbox = await screen.findByRole("checkbox", { name });
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByText(name));
+
+      expect(checkbox).not.toBeChecked();
+    },
+  );
 });

@@ -1,4 +1,3 @@
-import { open } from "@tauri-apps/plugin-dialog";
 import {
   FiActivity,
   FiCheckCircle,
@@ -11,9 +10,11 @@ import {
 import type { Component } from "solid-js";
 import { Show } from "solid-js";
 
+import { IconButton } from "~/components/ui/IconButton";
 import { useI18n } from "~/i18n";
-import { AUDIO_EXTENSIONS, extractFilename } from "~/lib/constants";
+import { extractFilename } from "~/lib/constants";
 import { formatDurationColon } from "~/lib/format";
+import { pickAudio } from "~/lib/pickAudio";
 import { cn } from "~/lib/utils";
 import type { FileInfo } from "~/types";
 
@@ -31,23 +32,10 @@ interface FileSelectorProps {
 const FileSelector: Component<FileSelectorProps> = (props) => {
   const { t } = useI18n();
 
-  function pick<T extends boolean>(multiple: T) {
-    return open({
-      multiple,
-      title: t("dialog.openAudioTitle"),
-      filters: [
-        {
-          name: t("dialog.audioFilter"),
-          extensions: AUDIO_EXTENSIONS,
-        },
-      ],
-    });
-  }
-
   /** Replaces the selected file. */
   async function handleChange() {
     if (props.disabled) return;
-    const path = await pick(false);
+    const path = await pickAudio(false, t);
     if (path) {
       props.onFileSelect({ path, name: extractFilename(path), size: 0 });
     }
@@ -56,7 +44,7 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
   /** Adds any number of files; they queue up behind the selected one. */
   async function handleAdd() {
     if (props.disabled) return;
-    const paths = await pick(true);
+    const paths = await pickAudio(true, t);
     if (paths && paths.length > 0) props.onFilesAdd(paths);
   }
 
@@ -90,20 +78,19 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
             <span class="min-w-0 break-all text-center text-lg font-medium">
               {file().name}
             </span>
-            <button
-              type="button"
-              class="mt-0.5 shrink-0 text-muted-foreground/40 transition-colors hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
+            <IconButton
+              class="mt-0.5 text-muted-foreground transition-colors hover:text-error-foreground disabled:pointer-events-none disabled:opacity-50"
               aria-label={t("transcription.clearFile")}
               disabled={props.disabled}
               onClick={() => props.onFileClear()}
             >
               <FiXCircle class="size-5" aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
           <div class="flex items-center gap-4">
             <button
               type="button"
-              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+              class="flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               disabled={props.disabled}
               onClick={handleChange}
             >
@@ -112,7 +99,7 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
             </button>
             <button
               type="button"
-              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+              class="flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               disabled={props.disabled}
               onClick={handleAdd}
             >

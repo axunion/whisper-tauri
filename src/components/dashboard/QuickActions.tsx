@@ -1,25 +1,15 @@
 import { useNavigate } from "@solidjs/router";
-import { open } from "@tauri-apps/plugin-dialog";
 import { FiMic, FiUpload } from "solid-icons/fi";
 import { CardButton, CardContent } from "~/components/ui/Card";
 import { useI18n } from "~/i18n";
-import { AUDIO_EXTENSIONS } from "~/lib/constants";
+import { pickAudio } from "~/lib/pickAudio";
 
 export function QuickActions() {
   const { t } = useI18n();
   const navigate = useNavigate();
 
   async function handleFileSelect() {
-    const selected = await open({
-      multiple: false,
-      title: t("dialog.openAudioTitle"),
-      filters: [
-        {
-          name: t("dialog.audioFilter"),
-          extensions: AUDIO_EXTENSIONS,
-        },
-      ],
-    });
+    const selected = await pickAudio(false, t);
 
     if (selected) {
       navigate("/transcription", { state: { filePath: selected } });

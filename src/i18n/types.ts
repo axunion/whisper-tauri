@@ -6,6 +6,7 @@ export interface Dictionary {
     delete: string;
     close: string;
     retry: string;
+    openBrowserFailedToast: string;
     download: string;
 
     deleting: string;
@@ -267,12 +268,14 @@ export interface Dictionary {
     mdFilter: string;
     jsonFilter: string;
     openAudioTitle: string;
+    openFailedToast: string;
     saveWavTitle: string;
     saveTranscriptionTitle: string;
     saveSummaryTitle: string;
     saveCleanTextTitle: string;
   };
   textProcessing: {
+    historySaveFailedToast: string;
     summarize: string;
     summarizing: string;
     aiSetupRequired: string;

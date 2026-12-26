@@ -1,6 +1,7 @@
 import * as SelectPrimitive from "@kobalte/core/select";
 import { FiArrowDown, FiArrowUp } from "solid-icons/fi";
 import type { Component } from "solid-js";
+import { IconButton } from "~/components/ui/IconButton";
 import { SelectContent, SelectItem } from "~/components/ui/Select";
 import { useI18n } from "~/i18n";
 import type { DictionaryKey } from "~/i18n/types";
@@ -33,7 +34,7 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
   }
 
   return (
-    <div class="group/sort inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+    <div class="group/sort inline-flex items-center gap-0.5 rounded-md py-0.5 pr-1 pl-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
       <SelectPrimitive.Root
         value={props.sortBy}
         onChange={handleChange}
@@ -45,7 +46,7 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
         )}
       >
         <SelectPrimitive.Trigger
-          class="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="inline-flex h-6 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={t("history.sortBy")}
         >
           <SelectPrimitive.Value<HistorySortBy>>
@@ -54,22 +55,21 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
         </SelectPrimitive.Trigger>
         <SelectContent />
       </SelectPrimitive.Root>
-      <button
-        type="button"
+      <IconButton
         onClick={toggleDirection}
         aria-label={
           props.sortOrder === "asc"
             ? t("history.sortDesc")
             : t("history.sortAsc")
         }
-        class="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {props.sortOrder === "asc" ? (
           <FiArrowUp class="size-3.5" />
         ) : (
           <FiArrowDown class="size-3.5" />
         )}
-      </button>
+      </IconButton>
     </div>
   );
 };

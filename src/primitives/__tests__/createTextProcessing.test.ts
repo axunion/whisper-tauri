@@ -113,17 +113,35 @@ describe("createTextProcessing", () => {
 
     it("restores the saved model selection when it is downloaded", async () => {
       mockInvoke({
-        text_processing_list_models: () => [mockModel({ downloaded: true })],
+        text_processing_list_models: () => [
+          mockModel(),
+          mockModel({ id: "qwen" }),
+        ],
+      });
+      const { tp, resetSettings } = await setup();
+      resetSettings({ textModelId: "qwen" });
+
+      await tp.loadModels();
+
+      expect(tp.selectedModelId()).toBe("qwen");
+    });
+
+    it("falls back to a downloaded model when the saved one is gone", async () => {
+      mockInvoke({
+        text_processing_list_models: () => [
+          mockModel({ downloaded: false }),
+          mockModel({ id: "qwen" }),
+        ],
       });
       const { tp, resetSettings } = await setup();
       resetSettings({ textModelId: "gemma-4-e2b" });
 
       await tp.loadModels();
 
-      expect(tp.selectedModelId()).toBe("gemma-4-e2b");
+      expect(tp.selectedModelId()).toBe("qwen");
     });
 
-    it("ignores the saved selection when the model is not downloaded", async () => {
+    it("selects nothing when no model is downloaded", async () => {
       mockInvoke({
         text_processing_list_models: () => [mockModel({ downloaded: false })],
       });
@@ -133,6 +151,21 @@ describe("createTextProcessing", () => {
       await tp.loadModels();
 
       expect(tp.selectedModelId()).toBeNull();
+    });
+
+    it("selects the first downloaded model, the one the backend would pick, when none is saved", async () => {
+      mockInvoke({
+        text_processing_list_models: () => [
+          mockModel({ downloaded: false }),
+          mockModel({ id: "qwen" }),
+          mockModel({ id: "other" }),
+        ],
+      });
+      const { tp } = await setup();
+
+      await tp.loadModels();
+
+      expect(tp.selectedModelId()).toBe("qwen");
     });
 
     it("converts a failure into an AppError", async () => {

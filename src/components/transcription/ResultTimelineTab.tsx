@@ -1,6 +1,7 @@
 import { FiEdit2 } from "solid-icons/fi";
 import type { Component } from "solid-js";
 import { createSignal, For, Show } from "solid-js";
+import { IconButton } from "~/components/ui/IconButton";
 import { useI18n } from "~/i18n";
 import { formatDurationColon } from "~/lib/format";
 import { cn } from "~/lib/utils";
@@ -105,14 +106,13 @@ const ResultTimelineTab: Component<ResultTimelineTabProps> = (props) => {
                   )}
                 </Show>
                 <Show when={props.onEdit}>
-                  <button
-                    type="button"
-                    class="shrink-0 rounded-sm p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/row:opacity-100"
+                  <IconButton
+                    class="-my-0.5 rounded-sm text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/row:opacity-100"
                     aria-label={t("result.editSegment")}
                     onClick={() => startEditing(index(), segment.text)}
                   >
                     <FiEdit2 class="size-3.5" aria-hidden="true" />
-                  </button>
+                  </IconButton>
                 </Show>
               </Show>
             </div>

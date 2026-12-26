@@ -146,4 +146,15 @@ describe("RecordingPanel WAV save", () => {
     );
     expect(toast.success).not.toHaveBeenCalled();
   });
+
+  it("tells the user when the save dialog could not be opened", async () => {
+    vi.mocked(save).mockRejectedValue("dialog.save not allowed");
+
+    clickSave();
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(ja.result.saveFailedToast),
+    );
+    expect(copyFile).not.toHaveBeenCalled();
+  });
 });

@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@solidjs/testing-library";
 import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openTab, renderWithRouter } from "~/test/helpers";
+import { chooseMenuItem, openTab, renderWithRouter } from "~/test/helpers";
 import type { TranscriptionResult } from "~/types";
 import { ResultViewer } from "../ResultViewer";
 
@@ -131,10 +131,7 @@ describe("ResultViewer segment correction", () => {
     await screen.findByRole("tab", { name: "要約" });
     editFirstSegmentInTimeline("This is a corrected");
 
-    const menu = screen.getByRole("button", { name: "AI 処理" });
-    fireEvent.pointerDown(menu, { button: 0, pointerType: "mouse" });
-    const summarizeItem = await screen.findByRole("menuitem", { name: "要約" });
-    fireEvent.pointerUp(summarizeItem, { button: 0, pointerType: "mouse" });
+    await chooseMenuItem("AI 処理", "要約");
     fireEvent.click(await screen.findByRole("button", { name: "実行" }));
 
     await screen.findByText("編集後の見出し");

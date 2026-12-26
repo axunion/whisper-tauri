@@ -2,6 +2,7 @@ import { type Component, createMemo } from "solid-js";
 import { createToggleItems, ToggleGroup } from "~/components/ui/ToggleGroup";
 import { useI18n } from "~/i18n";
 import type { DictionaryKey } from "~/i18n/types";
+import { toStoredTimestamp } from "~/lib/format";
 import type { HistoryFilter as HistoryFilterType } from "~/types";
 
 type QuickFilterRange = "all" | "last7days" | "last30days";
@@ -35,13 +36,9 @@ function computeDateRange(range: QuickFilterRange): {
   const daysBack = range === "last7days" ? 6 : 29;
 
   return {
-    dateFrom: toUtcStamp(new Date(y, m, d - daysBack)),
-    dateTo: toUtcStamp(new Date(y, m, d + 1)),
+    dateFrom: toStoredTimestamp(new Date(y, m, d - daysBack)),
+    dateTo: toStoredTimestamp(new Date(y, m, d + 1)),
   };
-}
-
-function toUtcStamp(d: Date): string {
-  return d.toISOString().slice(0, 19);
 }
 
 const RANGES: readonly QuickFilterRange[] = [
