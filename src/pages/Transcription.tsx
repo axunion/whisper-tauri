@@ -267,7 +267,7 @@ export default function Transcription() {
                                 </span>
                                 <button
                                   type="button"
-                                  class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:text-error-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  class="-my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:text-error-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   aria-label={t(
                                     "transcription.removeQueuedFile",
                                     { name: file.name },

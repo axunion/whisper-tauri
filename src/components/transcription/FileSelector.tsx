@@ -98,7 +98,7 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
             </span>
             <button
               type="button"
-              class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-error-foreground disabled:pointer-events-none disabled:opacity-50"
+              class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-error-foreground disabled:pointer-events-none disabled:opacity-50"
               aria-label={t("transcription.clearFile")}
               disabled={props.disabled}
               onClick={() => props.onFileClear()}
