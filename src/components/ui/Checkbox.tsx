@@ -35,7 +35,8 @@ type CheckboxRootProps<T extends ValidComponent = "div"> = Omit<
   VariantProps<typeof checkboxControlVariants> & {
     class?: string | undefined;
     children?: JSX.Element;
-    "aria-label"?: string | undefined;
+    /** For a `<label for>` placed outside the checkbox. */
+    inputId?: string | undefined;
   };
 
 const Checkbox = <T extends ValidComponent = "div">(
@@ -45,15 +46,17 @@ const Checkbox = <T extends ValidComponent = "div">(
     "class",
     "colorScheme",
     "children",
-    "aria-label",
+    "inputId",
   ]);
   return (
     <CheckboxPrimitive.Root
       class={cn("flex items-center space-x-2", local.class)}
       {...others}
     >
-      {/* Kobalte leaves the name on the root, where nothing announces it. */}
-      <CheckboxPrimitive.Input class="peer" aria-label={local["aria-label"]} />
+      <CheckboxPrimitive.Input
+        class="peer"
+        {...(local.inputId ? { id: local.inputId } : {})}
+      />
       <CheckboxPrimitive.Control
         class={checkboxControlVariants({ colorScheme: local.colorScheme })}
       >
