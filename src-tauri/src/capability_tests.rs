@@ -57,12 +57,15 @@ const API_COMMANDS: &[(&str, &[&str])] = &[
     ),
 ];
 
-/// Collects the frontend's sources, leaving out its tests.
+/// Directories whose code never runs against the real IPC.
+const EXCLUDED_DIRS: [&str; 3] = ["__tests__", "src/test", "src/mock"];
+
+/// Collects the frontend's sources, leaving out its tests and mocks.
 fn read_sources(dir: &Path, sources: &mut Vec<String>) {
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            if !path.ends_with("__tests__") && !path.ends_with("src/test") {
+            if !EXCLUDED_DIRS.iter().any(|dir| path.ends_with(dir)) {
                 read_sources(&path, sources);
             }
         } else if path.extension().is_some_and(|e| e == "ts" || e == "tsx") {

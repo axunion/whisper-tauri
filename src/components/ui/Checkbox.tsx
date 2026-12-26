@@ -35,6 +35,8 @@ type CheckboxRootProps<T extends ValidComponent = "div"> = Omit<
   VariantProps<typeof checkboxControlVariants> & {
     class?: string | undefined;
     children?: JSX.Element;
+    /** For a `<label for>` placed outside the checkbox. */
+    inputId?: string | undefined;
   };
 
 const Checkbox = <T extends ValidComponent = "div">(
@@ -44,13 +46,17 @@ const Checkbox = <T extends ValidComponent = "div">(
     "class",
     "colorScheme",
     "children",
+    "inputId",
   ]);
   return (
     <CheckboxPrimitive.Root
       class={cn("flex items-center space-x-2", local.class)}
       {...others}
     >
-      <CheckboxPrimitive.Input class="peer" />
+      <CheckboxPrimitive.Input
+        class="peer"
+        {...(local.inputId ? { id: local.inputId } : {})}
+      />
       <CheckboxPrimitive.Control
         class={checkboxControlVariants({ colorScheme: local.colorScheme })}
       >

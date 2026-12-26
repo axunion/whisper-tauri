@@ -1,13 +1,18 @@
 import { fireEvent, screen } from "@solidjs/testing-library";
+import { invoke } from "@tauri-apps/api/core";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { save } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ja } from "~/i18n/dictionaries/ja";
 import { toast } from "~/lib/toast";
+import { _resetNotionSettingsForTesting } from "~/primitives/createNotionSettings";
 import { openTab, renderWithRouter } from "~/test/helpers";
 import type { TranscriptionResult } from "~/types";
 import { ResultViewer } from "../ResultViewer";
+
+vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 
 vi.mock("~/lib/toast", () => ({
   toast: {
@@ -207,6 +212,62 @@ describe("ResultViewer save and copy", () => {
 
     await vi.waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(ja.result.copyFailedToast),
+    );
+  });
+});
+
+describe("ResultViewer Notion share", () => {
+  afterEach(() => {
+    vi.mocked(invoke).mockReset();
+    _resetNotionSettingsForTesting();
+  });
+
+  it("tells the user when the created page could not be opened", async () => {
+    _resetNotionSettingsForTesting();
+    vi.mocked(toast.success).mockReset();
+    vi.mocked(toast.error).mockReset();
+    vi.mocked(openUrl).mockRejectedValue("no browser");
+    vi.mocked(invoke).mockImplementation(async (command: string) => {
+      if (command === "notion_get_settings") {
+        return {
+          enabled: true,
+          token: "secret-token",
+          databaseId: "db-1",
+          titleProperty: "Name",
+        };
+      }
+      if (command === "notion_create_page") {
+        return { id: "p", url: "https://notion.so/p", partial: false };
+      }
+      return [];
+    });
+    renderWithRouter(() => (
+      <ResultViewer result={mockResult} fileNameText="meeting.wav" />
+    ));
+    await vi.waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("notion_get_settings"),
+    );
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: ja.result.shareMenu }),
+      { button: 0, pointerType: "mouse" },
+    );
+    fireEvent.pointerUp(
+      await screen.findByRole("menuitem", { name: ja.result.shareToNotion }),
+      { button: 0, pointerType: "mouse" },
+    );
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
+
+    const open = vi
+      .mocked(toast.success)
+      .mock.lastCall?.[1]?.actions?.find(
+        (action) => action.label === ja.notionShare.openInNotion,
+      );
+    open?.onClick();
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        ja.common.openBrowserFailedToast,
+      ),
     );
   });
 });

@@ -222,7 +222,12 @@ export default function History() {
                   {(entry) => (
                     <HistoryDetail
                       entry={entry()}
-                      onRename={history.renameEntry}
+                      onRename={async (id, name) => {
+                        const renamed = await history.renameEntry(id, name);
+                        // The error panel is behind the open sheet.
+                        const err = history.error();
+                        if (!renamed && err) toast.error(t(err.messageKey));
+                      }}
                       canDelete={
                         currentOp() === null &&
                         job.audioSourceId() !== entry().id

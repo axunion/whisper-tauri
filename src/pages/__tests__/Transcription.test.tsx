@@ -161,6 +161,27 @@ describe("Transcription page", () => {
     expect(await screen.findByText(result.text)).toBeInTheDocument();
   });
 
+  it("returns to the input without an error when the user cancels", async () => {
+    mockBackend({
+      transcribe_audio: () => {
+        throw { code: "CANCELLED", message: "Transcription cancelled" };
+      },
+    });
+    renderPage();
+    await chooseFiles("/audio/meeting.wav");
+
+    fireEvent.click(await startButton());
+
+    await vi.waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith(
+        "transcribe_audio",
+        expect.anything(),
+      ),
+    );
+    expect(await startButton()).toBeEnabled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("offers no retry when only saving to history failed", async () => {
     mockBackend({
       history_save: () => {

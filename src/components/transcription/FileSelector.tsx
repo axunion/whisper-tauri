@@ -14,6 +14,7 @@ import { Show } from "solid-js";
 import { useI18n } from "~/i18n";
 import { AUDIO_EXTENSIONS, extractFilename } from "~/lib/constants";
 import { formatDurationColon } from "~/lib/format";
+import { toast } from "~/lib/toast";
 import { cn } from "~/lib/utils";
 import type { FileInfo } from "~/types";
 
@@ -31,6 +32,7 @@ interface FileSelectorProps {
 const FileSelector: Component<FileSelectorProps> = (props) => {
   const { t } = useI18n();
 
+  /** Resolves to null when nothing was picked. */
   function pick<T extends boolean>(multiple: T) {
     return open({
       multiple,
@@ -41,6 +43,10 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
           extensions: AUDIO_EXTENSIONS,
         },
       ],
+    }).catch((e) => {
+      console.error("Failed to open the file dialog:", e);
+      toast.error(t("dialog.openFailedToast"));
+      return null;
     });
   }
 
@@ -92,7 +98,7 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
             </span>
             <button
               type="button"
-              class="mt-0.5 shrink-0 text-muted-foreground/40 transition-colors hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
+              class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-error-foreground disabled:pointer-events-none disabled:opacity-50"
               aria-label={t("transcription.clearFile")}
               disabled={props.disabled}
               onClick={() => props.onFileClear()}
@@ -103,7 +109,7 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
           <div class="flex items-center gap-4">
             <button
               type="button"
-              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+              class="flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               disabled={props.disabled}
               onClick={handleChange}
             >
@@ -112,7 +118,7 @@ const FileSelector: Component<FileSelectorProps> = (props) => {
             </button>
             <button
               type="button"
-              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+              class="flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               disabled={props.disabled}
               onClick={handleAdd}
             >

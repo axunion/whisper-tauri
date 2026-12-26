@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { onCleanup, onMount } from "solid-js";
 import { useI18n } from "~/i18n";
 import { AUDIO_EXTENSIONS, HISTORY_SEARCH_ID } from "~/lib/constants";
+import { toast } from "~/lib/toast";
 import { createRecording } from "~/primitives/createRecording";
 import { createTranscriptionJob } from "~/primitives/createTranscriptionJob";
 
@@ -39,6 +40,10 @@ export function Shortcuts() {
       filters: [
         { name: t("dialog.audioFilter"), extensions: AUDIO_EXTENSIONS },
       ],
+    }).catch((e) => {
+      console.error("Failed to open the file dialog:", e);
+      toast.error(t("dialog.openFailedToast"));
+      return null;
     });
     if (paths && paths.length > 0) {
       navigate("/transcription", { state: { filePaths: paths } });
@@ -59,7 +64,7 @@ export function Shortcuts() {
     const key = e.key.toLowerCase();
     if (key === "o") {
       e.preventDefault();
-      openFiles().catch(console.error);
+      void openFiles();
     } else if (key === "f") {
       e.preventDefault();
       searchHistory();

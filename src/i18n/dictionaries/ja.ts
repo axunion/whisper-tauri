@@ -6,6 +6,7 @@ export const ja: Dictionary = {
     delete: "削除",
     close: "閉じる",
     retry: "再試行",
+    openBrowserFailedToast: "ブラウザを開けませんでした",
     download: "ダウンロード",
 
     deleting: "削除中...",
@@ -290,12 +291,15 @@ export const ja: Dictionary = {
     mdFilter: "Markdown",
     jsonFilter: "JSON",
     openAudioTitle: "音声ファイルを選択",
+    openFailedToast: "ファイルの選択画面を開けませんでした",
     saveWavTitle: "録音を保存",
     saveTranscriptionTitle: "文字起こしを保存",
     saveSummaryTitle: "要約を保存",
     saveCleanTextTitle: "整文を保存",
   },
   textProcessing: {
+    historySaveFailedToast:
+      "要約・整文を履歴に保存できませんでした。残したい場合は、画面を離れる前にそのタブでコピーまたは保存してください。",
     summarize: "要約",
     summarizing: "要約中...",
     aiSetupRequired: "AI機能の準備が必要です",

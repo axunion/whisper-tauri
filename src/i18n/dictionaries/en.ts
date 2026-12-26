@@ -6,6 +6,7 @@ export const en: Dictionary = {
     delete: "Delete",
     close: "Close",
     retry: "Retry",
+    openBrowserFailedToast: "Could not open the browser",
     download: "Download",
 
     deleting: "Deleting...",
@@ -290,12 +291,15 @@ export const en: Dictionary = {
     mdFilter: "Markdown",
     jsonFilter: "JSON",
     openAudioTitle: "Select an Audio File",
+    openFailedToast: "Could not open the file picker",
     saveWavTitle: "Save Recording",
     saveTranscriptionTitle: "Save Transcription",
     saveSummaryTitle: "Save Summary",
     saveCleanTextTitle: "Save Rewrite",
   },
   textProcessing: {
+    historySaveFailedToast:
+      "Could not save the summary or rewrite to history. To keep it, copy or save it from its tab before leaving this view.",
     summarize: "Summarize",
     summarizing: "Summarizing...",
     aiSetupRequired: "AI Setup Required",

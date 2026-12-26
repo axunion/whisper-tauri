@@ -4,6 +4,7 @@ import { FiMic, FiUpload } from "solid-icons/fi";
 import { CardButton, CardContent } from "~/components/ui/Card";
 import { useI18n } from "~/i18n";
 import { AUDIO_EXTENSIONS } from "~/lib/constants";
+import { toast } from "~/lib/toast";
 
 export function QuickActions() {
   const { t } = useI18n();
@@ -19,6 +20,10 @@ export function QuickActions() {
           extensions: AUDIO_EXTENSIONS,
         },
       ],
+    }).catch((e) => {
+      console.error("Failed to open the file dialog:", e);
+      toast.error(t("dialog.openFailedToast"));
+      return null;
     });
 
     if (selected) {

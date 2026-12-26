@@ -38,6 +38,10 @@ import {
 } from "~/primitives/createTranscriptionJob";
 import { createWhisper } from "~/primitives/createWhisper";
 
+// Shared by every step of a run so the card doesn't resize between them; taller
+// where the options bar puts its button on a second row.
+const STAGE_HEIGHT = "h-107 @min-[40rem]:h-93";
+
 export default function Transcription() {
   const { t } = useI18n();
 
@@ -213,13 +217,13 @@ export default function Transcription() {
       >
         <CardContent
           class={cn(
-            "pt-6",
+            "@container pt-6",
             viewState() === "result" && "flex min-h-0 flex-1 flex-col",
           )}
         >
           <Switch>
             <Match when={viewState() === "input"}>
-              <div class="flex h-93 flex-col">
+              <div class={cn(STAGE_HEIGHT, "flex flex-col")}>
                 <Tabs
                   value={activeTab()}
                   onChange={activateTab}
@@ -263,7 +267,7 @@ export default function Transcription() {
                                 </span>
                                 <button
                                   type="button"
-                                  class="shrink-0 rounded-sm p-1 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  class="-my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:text-error-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   aria-label={t(
                                     "transcription.removeQueuedFile",
                                     { name: file.name },
@@ -336,7 +340,12 @@ export default function Transcription() {
             </Match>
 
             <Match when={viewState() === "converting"}>
-              <div class="flex h-93 flex-col justify-center space-y-6">
+              <div
+                class={cn(
+                  STAGE_HEIGHT,
+                  "flex flex-col justify-center space-y-6",
+                )}
+              >
                 <Show when={whisper.file()}>
                   {(file) => (
                     <p class="text-center text-sm text-muted-foreground">
@@ -352,7 +361,12 @@ export default function Transcription() {
             </Match>
 
             <Match when={viewState() === "processing"}>
-              <div class="flex h-93 flex-col justify-center space-y-6">
+              <div
+                class={cn(
+                  STAGE_HEIGHT,
+                  "flex flex-col justify-center space-y-6",
+                )}
+              >
                 <Show when={whisper.file()}>
                   {(file) => (
                     <p class="text-center text-sm text-muted-foreground">

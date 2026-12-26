@@ -4,6 +4,7 @@ import { Match, Switch } from "solid-js";
 import { Button } from "~/components/ui/Button";
 import { SectionRow } from "~/components/ui/SectionRow";
 import { useI18n } from "~/i18n";
+import { toast } from "~/lib/toast";
 import { createUpdateCheck } from "~/primitives/createUpdateCheck";
 
 const RELEASES_URL = "https://github.com/axunion/whisper-tauri/releases/latest";
@@ -16,6 +17,13 @@ export default function UpdateCheck() {
     const status = updateCheck.status();
     return status.state === "available" ? status : null;
   };
+
+  function openReleases(): void {
+    openUrl(RELEASES_URL).catch((e) => {
+      console.error("Failed to open the releases page:", e);
+      toast.error(t("common.openBrowserFailedToast"));
+    });
+  }
 
   return (
     <div class="space-y-2">
@@ -55,11 +63,7 @@ export default function UpdateCheck() {
                   version: status().version,
                 })}
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void openUrl(RELEASES_URL)}
-              >
+              <Button variant="outline" size="sm" onClick={openReleases}>
                 <FiExternalLink />
                 {t("settings.appUpdateOpenReleases")}
               </Button>
@@ -67,7 +71,7 @@ export default function UpdateCheck() {
           )}
         </Match>
         <Match when={updateCheck.status().state === "error"}>
-          <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-error-foreground">
             {t("settings.appUpdateCheckFailed")}
           </div>
         </Match>

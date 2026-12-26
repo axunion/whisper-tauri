@@ -1,10 +1,13 @@
 import { MemoryRouter, Route } from "@solidjs/router";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarProvider } from "~/components/ui/sidebar";
 import { I18nProvider } from "~/i18n";
 import { ja } from "~/i18n/dictionaries/ja";
+import { parseError } from "~/lib/errors";
 import { toast } from "~/lib/toast";
+import type { HistoryEntry } from "~/types";
+import type { AppError } from "~/types/errors";
 import History from "../History";
 
 // Fakes for the two primitives the guard reads. Only what the page touches is
@@ -15,6 +18,9 @@ const { SOURCE_ID, OTHER_ID, fakes } = vi.hoisted(() => ({
   fakes: {
     setSelection: (_ids: Set<string>) => {},
     deleteEntries: vi.fn(() => Promise.resolve(true)),
+    setSelectedEntry: (_entry: HistoryEntry | null) => {},
+    setError: (_error: AppError | null) => {},
+    renameEntry: vi.fn(() => Promise.resolve(true)),
   },
 }));
 
@@ -23,11 +29,17 @@ vi.mock("~/primitives/createHistory", async () => {
   const value = (v: unknown) => () => v;
   const [selection, setSelection] = createSignal<Set<string>>(new Set());
   fakes.setSelection = setSelection;
+  const [selectedEntry, setSelectedEntry] = createSignal<HistoryEntry | null>(
+    null,
+  );
+  fakes.setSelectedEntry = setSelectedEntry;
+  const [error, setError] = createSignal<AppError | null>(null);
+  fakes.setError = setError;
   const history: Record<string, unknown> = {
     entries: value([]),
-    selectedEntry: value(null),
+    selectedEntry,
     detail: value(null),
-    error: value(null),
+    error,
     filter: value({}),
     searchQuery: value(""),
     queryPending: value(false),
@@ -37,6 +49,7 @@ vi.mock("~/primitives/createHistory", async () => {
     isSearching: value(false),
     selectedIds: selection,
     deleteEntries: fakes.deleteEntries,
+    renameEntry: fakes.renameEntry,
   };
   return {
     createHistory: () =>
@@ -114,5 +127,64 @@ describe("History selection delete", () => {
       expect(toast.info).toHaveBeenCalledWith(ja.history.inUseByTranscription),
     );
     expect(fakes.deleteEntries).not.toHaveBeenCalled();
+  });
+});
+
+describe("History detail rename", () => {
+  const entry: HistoryEntry = {
+    id: OTHER_ID,
+    fileName: "meeting.wav",
+    language: "ja",
+    modelId: "small",
+    duration: 1000,
+    text: "本日の議題です。",
+    segments: [],
+    createdAt: "2026-01-01T00:00:00",
+    vadEnabled: null,
+    audioPath: null,
+  };
+
+  afterEach(() => {
+    fakes.setSelectedEntry(null);
+    fakes.setError(null);
+    vi.clearAllMocks();
+  });
+
+  async function renameTo(name: string) {
+    renderHistory();
+    fakes.setSelectedEntry(entry);
+    fireEvent.click(
+      await screen.findByRole("button", { name: ja.common.editTitle }),
+    );
+    const input = await screen.findByRole("textbox", {
+      name: ja.common.editTitle,
+    });
+    fireEvent.input(input, { target: { value: name } });
+    fireEvent.keyDown(input, { key: "Enter" });
+  }
+
+  it("tells the user over the open sheet when the rename failed", async () => {
+    fakes.renameEntry.mockImplementationOnce(async () => {
+      fakes.setError(parseError("Database error: disk full"));
+      return false;
+    });
+
+    await renameTo("議事録");
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(ja.errors.unknownError),
+    );
+  });
+
+  it("ignores an earlier error when the rename worked", async () => {
+    fakes.setError(parseError("an earlier failure"));
+
+    await renameTo("議事録");
+
+    await vi.waitFor(() =>
+      expect(fakes.renameEntry).toHaveBeenCalledWith(OTHER_ID, "議事録"),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

@@ -292,7 +292,7 @@ const ResultViewer: Component<ResultViewerProps> = (props) => {
   function openNotionUrl(url: string) {
     openUrl(url).catch((err) => {
       console.error("Failed to open Notion URL:", err);
-      toast.error(t("notionShare.copyFailedToast"));
+      toast.error(t("common.openBrowserFailedToast"));
     });
   }
 
