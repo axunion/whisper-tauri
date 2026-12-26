@@ -33,7 +33,7 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
   }
 
   return (
-    <div class="group/sort inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+    <div class="group/sort inline-flex items-center gap-0.5 rounded-md py-0.5 pr-1 pl-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
       <SelectPrimitive.Root
         value={props.sortBy}
         onChange={handleChange}
@@ -62,7 +62,7 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
             ? t("history.sortDesc")
             : t("history.sortAsc")
         }
-        class="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {props.sortOrder === "asc" ? (
           <FiArrowUp class="size-3.5" />

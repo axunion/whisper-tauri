@@ -110,7 +110,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
           <Button
             variant="ghost"
             size="icon"
-            class="size-8 hover:text-destructive"
+            class="size-8 hover:text-error-foreground"
             aria-label={t("history.deleteAudio")}
             title={t("history.deleteAudio")}
             disabled={!props.canDelete}
@@ -134,7 +134,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
   });
 
   const metadataJSX = () => (
-    <span class="inline-flex items-center gap-3 text-xs text-muted-foreground">
+    <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
       <span class="inline-flex items-center gap-1">
         <FiCalendar class="size-3" />
         {formatDate(props.entry.createdAt, locale())}
@@ -154,7 +154,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
   return (
     <div class="flex flex-1 flex-col gap-2 overflow-hidden">
       {/* Title: fixed-height row, flex-1 container keeps icon position stable */}
-      <div class="group/title flex h-8 items-center gap-1.5">
+      <div class="group/title flex h-8 items-center gap-1">
         <div class="min-w-0 flex-1">
           <Show
             when={!title.isEditing()}
@@ -186,7 +186,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
           fallback={
             <button
               type="button"
-              class="shrink-0 text-muted-foreground transition-opacity"
+              class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground transition-opacity"
               classList={{
                 "opacity-0 group-hover/title:opacity-100 focus-visible:opacity-100":
                   !title.isEditing(),
@@ -213,7 +213,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
         >
           <button
             type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+            class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
             aria-label={t("common.confirm")}
             onClick={title.confirm}
           >
@@ -221,7 +221,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
           </button>
           <button
             type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+            class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
             aria-label={t("common.cancel")}
             onClick={cancelEditing}
           >
@@ -243,7 +243,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
             {(openDialog) => (
               <button
                 type="button"
-                class="shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 disabled:pointer-events-none group-hover/title:opacity-100 group-hover/title:disabled:opacity-40"
+                class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground opacity-0 transition-opacity hover:text-error-foreground focus-visible:opacity-100 disabled:pointer-events-none group-hover/title:opacity-100 group-hover/title:disabled:opacity-40"
                 aria-label={t("history.deleteEntry")}
                 title={t("history.deleteEntry")}
                 disabled={!props.canDelete}

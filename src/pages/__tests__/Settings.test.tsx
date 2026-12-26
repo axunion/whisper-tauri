@@ -1,9 +1,10 @@
 import { MemoryRouter, Route, useNavigate } from "@solidjs/router";
-import { render } from "@solidjs/testing-library";
+import { render, screen } from "@solidjs/testing-library";
 import { invoke } from "@tauri-apps/api/core";
 import { onMount } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/i18n";
+import { ja } from "~/i18n/dictionaries/ja";
 import type { SettingsSection } from "~/types";
 import Settings from "../Settings";
 
@@ -77,5 +78,13 @@ describe("Settings page sections", () => {
     renderSettings();
     await vi.waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(scrolled).toEqual([]);
+  });
+
+  it("names the checkboxes after their settings", async () => {
+    renderSettings();
+
+    for (const name of [ja.settings.vadEnabled, ja.settings.notifyOnComplete]) {
+      expect(await screen.findByRole("checkbox", { name })).toBeInTheDocument();
+    }
   });
 });

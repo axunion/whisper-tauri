@@ -107,6 +107,7 @@ export default function Settings() {
             description={t("settings.vadDescription")}
             right={
               <Checkbox
+                aria-label={t("settings.vadEnabled")}
                 checked={settings.vadEnabled()}
                 onChange={(checked: boolean) => {
                   settings.update({ vadEnabled: checked });
@@ -122,6 +123,7 @@ export default function Settings() {
             description={t("settings.notifyOnCompleteDescription")}
             right={
               <Checkbox
+                aria-label={t("settings.notifyOnComplete")}
                 checked={settings.notifyOnComplete()}
                 onChange={(checked: boolean) => {
                   settings.update({ notifyOnComplete: checked });

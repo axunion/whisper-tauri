@@ -36,11 +36,11 @@ export function ErrorDisplay(props: ErrorDisplayProps) {
             <div class="flex items-center gap-2">
               <Badge
                 variant="outline"
-                class="border-destructive text-destructive"
+                class="border-error-foreground text-error-foreground"
               >
                 {t(CATEGORY_KEYS[error().category])}
               </Badge>
-              <span class="text-sm font-medium text-destructive">
+              <span class="text-sm font-medium text-error-foreground">
                 {t(error().messageKey)}
               </span>
             </div>

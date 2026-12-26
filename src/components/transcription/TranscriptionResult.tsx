@@ -28,7 +28,7 @@ export function TranscriptionResult(props: TranscriptionResultProps) {
 
   return (
     <div class="flex min-h-0 flex-1 flex-col gap-2">
-      <div class="flex h-8 items-center gap-1.5">
+      <div class="flex h-8 items-center gap-1">
         <div class="min-w-0 flex-1">
           <Show
             when={title.isEditing()}
@@ -55,7 +55,7 @@ export function TranscriptionResult(props: TranscriptionResultProps) {
         <Show when={title.isEditing()}>
           <button
             type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+            class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
             aria-label={t("common.confirm")}
             onClick={title.confirm}
           >
@@ -63,7 +63,7 @@ export function TranscriptionResult(props: TranscriptionResultProps) {
           </button>
           <button
             type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+            class="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
             aria-label={t("common.cancel")}
             onClick={title.cancel}
           >
