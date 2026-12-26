@@ -1,3 +1,4 @@
+import { toStoredTimestamp } from "~/lib/format";
 import type {
   AiContent,
   AppSettings,
@@ -31,11 +32,6 @@ export interface State {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** History timestamps are UTC without a suffix. */
-export function toStoredTimestamp(date: Date): string {
-  return date.toISOString().slice(0, 19);
-}
 
 export function joinSegments(segments: { text: string }[]): string {
   return segments

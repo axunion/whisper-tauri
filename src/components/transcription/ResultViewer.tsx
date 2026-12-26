@@ -2,7 +2,6 @@ import { useNavigate } from "@solidjs/router";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { save } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import type { Component, JSX } from "solid-js";
 import { createEffect, createSignal, on, onMount, Show } from "solid-js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/Tabs";
@@ -13,6 +12,7 @@ import type { ExportFormat } from "~/lib/export";
 import { exportResult, getExtension, toFileStem } from "~/lib/export";
 import { formatSummaryAsText, formatTimeline } from "~/lib/format";
 import { buildNotionPagePayload, type NotionMetaContext } from "~/lib/notion";
+import { openInBrowser } from "~/lib/openInBrowser";
 import { toast } from "~/lib/toast";
 import { createAiActions } from "~/primitives/createAiActions";
 import type { AiOperation } from "~/primitives/createAiSession";
@@ -289,18 +289,11 @@ const ResultViewer: Component<ResultViewerProps> = (props) => {
     }
   }
 
-  function openNotionUrl(url: string) {
-    openUrl(url).catch((err) => {
-      console.error("Failed to open Notion URL:", err);
-      toast.error(t("common.openBrowserFailedToast"));
-    });
-  }
-
   function notifyShareResult(ref: { url: string; partial: boolean }) {
     const toastActions = [
       {
         label: t("notionShare.openInNotion"),
-        onClick: () => openNotionUrl(ref.url),
+        onClick: () => openInBrowser(ref.url, t),
       },
       {
         label: t("notionShare.copyUrlAction"),

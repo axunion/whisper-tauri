@@ -198,13 +198,9 @@ async function deleteModel(modelId: string): Promise<boolean> {
       setSelectedModelId(null);
     }
     await fetchModels();
+    // fetchModels has picked the next model, if any; save that choice.
     if (wasSelected) {
-      const next = models().find((m) => m.downloaded);
-      if (next) {
-        selectModel(next.id);
-      } else {
-        createSettings().update({ textModelId: null });
-      }
+      createSettings().update({ textModelId: selectedModelId() });
     }
     return true;
   } catch (e) {

@@ -1,6 +1,7 @@
 import { FiSearch, FiX } from "solid-icons/fi";
 import type { Component } from "solid-js";
 import { createSignal, Show } from "solid-js";
+import { IconButton } from "~/components/ui/IconButton";
 import { useI18n } from "~/i18n";
 import { HISTORY_SEARCH_ID } from "~/lib/constants";
 
@@ -49,14 +50,13 @@ const SearchBar: Component<SearchBarProps> = (props) => {
         onKeyDown={handleKeyDown}
       />
       <Show when={hasValue()}>
-        <button
-          type="button"
-          class="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+        <IconButton
+          class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground"
           aria-label={t("history.clearSearch")}
           onClick={handleClear}
         >
           <FiX class="size-4" aria-hidden="true" />
-        </button>
+        </IconButton>
       </Show>
     </div>
   );

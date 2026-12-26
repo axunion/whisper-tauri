@@ -1,10 +1,9 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { FiExternalLink } from "solid-icons/fi";
 import { Match, Switch } from "solid-js";
 import { Button } from "~/components/ui/Button";
 import { SectionRow } from "~/components/ui/SectionRow";
 import { useI18n } from "~/i18n";
-import { toast } from "~/lib/toast";
+import { openInBrowser } from "~/lib/openInBrowser";
 import { createUpdateCheck } from "~/primitives/createUpdateCheck";
 
 const RELEASES_URL = "https://github.com/axunion/whisper-tauri/releases/latest";
@@ -17,13 +16,6 @@ export default function UpdateCheck() {
     const status = updateCheck.status();
     return status.state === "available" ? status : null;
   };
-
-  function openReleases(): void {
-    openUrl(RELEASES_URL).catch((e) => {
-      console.error("Failed to open the releases page:", e);
-      toast.error(t("common.openBrowserFailedToast"));
-    });
-  }
 
   return (
     <div class="space-y-2">
@@ -63,7 +55,11 @@ export default function UpdateCheck() {
                   version: status().version,
                 })}
               </p>
-              <Button variant="outline" size="sm" onClick={openReleases}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => openInBrowser(RELEASES_URL, t)}
+              >
                 <FiExternalLink />
                 {t("settings.appUpdateOpenReleases")}
               </Button>

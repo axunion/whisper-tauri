@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ja } from "~/i18n/dictionaries/ja";
 import { toast } from "~/lib/toast";
 import { _resetNotionSettingsForTesting } from "~/primitives/createNotionSettings";
-import { openTab, renderWithRouter } from "~/test/helpers";
+import { chooseMenuItem, openTab, renderWithRouter } from "~/test/helpers";
 import type { TranscriptionResult } from "~/types";
 import { ResultViewer } from "../ResultViewer";
 
@@ -133,14 +133,8 @@ describe("ResultViewer save and copy", () => {
     ));
   }
 
-  /** Opens the save menu and picks a format, the way a mouse does. */
-  async function saveAs(format: string) {
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: ja.result.saveMenu }),
-      { button: 0, pointerType: "mouse" },
-    );
-    const item = await screen.findByRole("menuitem", { name: format });
-    fireEvent.pointerUp(item, { button: 0, pointerType: "mouse" });
+  function saveAs(format: string) {
+    return chooseMenuItem(ja.result.saveMenu, format);
   }
 
   it("writes the transcript to the path the user picked", async () => {
@@ -247,14 +241,7 @@ describe("ResultViewer Notion share", () => {
     await vi.waitFor(() =>
       expect(invoke).toHaveBeenCalledWith("notion_get_settings"),
     );
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: ja.result.shareMenu }),
-      { button: 0, pointerType: "mouse" },
-    );
-    fireEvent.pointerUp(
-      await screen.findByRole("menuitem", { name: ja.result.shareToNotion }),
-      { button: 0, pointerType: "mouse" },
-    );
+    await chooseMenuItem(ja.result.shareMenu, ja.result.shareToNotion);
     await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
 
     const open = vi

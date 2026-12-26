@@ -1,6 +1,7 @@
 import * as SelectPrimitive from "@kobalte/core/select";
 import { FiArrowDown, FiArrowUp } from "solid-icons/fi";
 import type { Component } from "solid-js";
+import { IconButton } from "~/components/ui/IconButton";
 import { SelectContent, SelectItem } from "~/components/ui/Select";
 import { useI18n } from "~/i18n";
 import type { DictionaryKey } from "~/i18n/types";
@@ -54,22 +55,21 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
         </SelectPrimitive.Trigger>
         <SelectContent />
       </SelectPrimitive.Root>
-      <button
-        type="button"
+      <IconButton
         onClick={toggleDirection}
         aria-label={
           props.sortOrder === "asc"
             ? t("history.sortDesc")
             : t("history.sortAsc")
         }
-        class="inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {props.sortOrder === "asc" ? (
           <FiArrowUp class="size-3.5" />
         ) : (
           <FiArrowDown class="size-3.5" />
         )}
-      </button>
+      </IconButton>
     </div>
   );
 };

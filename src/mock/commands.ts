@@ -1,5 +1,6 @@
 import type { commands, IpcError } from "~/bindings";
 import { events } from "~/bindings";
+import { toStoredTimestamp } from "~/lib/format";
 import type {
   AiContent,
   HistoryFilter,
@@ -19,7 +20,6 @@ import {
   type State,
   type StoredEntry,
   setDownloaded,
-  toStoredTimestamp,
 } from "./state";
 
 /** Every generated command, so that a new one fails the typecheck here. */
@@ -142,7 +142,8 @@ export function createCommands(state: State): MockCommands {
   }
 
   function query(filter: HistoryFilter, keywords: string[]): HistoryMeta[] {
-    const { sortBy = "date", offset, limit } = filter;
+    const { offset, limit } = filter;
+    const sortBy = filter.sortBy ?? "date";
     const ascending =
       (filter.sortOrder ?? (sortBy === "fileName" ? "asc" : "desc")) === "asc";
     const compare = {
@@ -151,7 +152,7 @@ export function createCommands(state: State): MockCommands {
       duration: (a: StoredEntry, b: StoredEntry) => a.duration - b.duration,
       fileName: (a: StoredEntry, b: StoredEntry) =>
         compareNames(a.fileName, b.fileName),
-    }[sortBy ?? "date"];
+    }[sortBy];
     const start = offset ?? 0;
     return state.history
       .filter(
