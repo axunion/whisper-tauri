@@ -51,7 +51,7 @@ const SearchBar: Component<SearchBarProps> = (props) => {
       <Show when={hasValue()}>
         <button
           type="button"
-          class="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+          class="absolute right-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
           aria-label={t("history.clearSearch")}
           onClick={handleClear}
         >

@@ -107,7 +107,7 @@ const ResultTimelineTab: Component<ResultTimelineTabProps> = (props) => {
                 <Show when={props.onEdit}>
                   <button
                     type="button"
-                    class="shrink-0 rounded-sm p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/row:opacity-100"
+                    class="-my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/row:opacity-100"
                     aria-label={t("result.editSegment")}
                     onClick={() => startEditing(index(), segment.text)}
                   >

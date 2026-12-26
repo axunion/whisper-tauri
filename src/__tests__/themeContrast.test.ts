@@ -39,6 +39,9 @@ describe("theme contrast", () => {
       ["error-foreground", "error"],
       ["error-foreground", "card"],
       ["error-foreground", "background"],
+      ["muted-foreground", "background"],
+      ["muted-foreground", "sidebar"],
+      ["muted-foreground", "muted"],
     ])("keeps %s readable on %s", (text, surface) => {
       const tokens = tokensOf(selector);
       const [a, b] = [text, surface].map((name) => {

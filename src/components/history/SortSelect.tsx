@@ -45,7 +45,7 @@ const SortToggleGroup: Component<SortToggleGroupProps> = (props) => {
         )}
       >
         <SelectPrimitive.Trigger
-          class="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="inline-flex h-6 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={t("history.sortBy")}
         >
           <SelectPrimitive.Value<HistorySortBy>>
