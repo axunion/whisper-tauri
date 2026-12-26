@@ -196,7 +196,7 @@ describe("createTranscriptionJob", () => {
     it("saves nothing when the transcription is cancelled", async () => {
       mockBackend({
         transcribe_audio: () => {
-          throw "Cancelled";
+          throw { code: "CANCELLED", message: "Transcription cancelled" };
         },
       });
       await selectFile("meeting.wav");
@@ -610,7 +610,7 @@ describe("createTranscriptionJob", () => {
     it("cancelling the first of several files leaves the rest queued and announces nothing", async () => {
       mockBackend({
         transcribe_audio: () => {
-          throw "Cancelled";
+          throw { code: "CANCELLED", message: "Transcription cancelled" };
         },
       });
       await createWhisper().loadModels();
@@ -953,7 +953,7 @@ describe("createTranscriptionJob", () => {
     it("still saves a recording with its audio when restarted after a cancel", async () => {
       mockBackend({
         transcribe_audio: () => {
-          throw "Cancelled";
+          throw { code: "CANCELLED", message: "Transcription cancelled" };
         },
       });
       await createWhisper().loadModels();

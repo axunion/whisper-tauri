@@ -294,7 +294,9 @@ async function startTranscription(overrideAudioPath?: string): Promise<void> {
       setTranscribedAt(new Date().toISOString());
     });
   } catch (e) {
-    setError(parseError(e));
+    const failure = parseError(e);
+    // The user asked for it: a cancelled run is not a failure to report.
+    if (failure.code !== ErrorCode.CANCELLED) setError(failure);
   } finally {
     cancelRequested = false;
     setIsProcessing(false);
