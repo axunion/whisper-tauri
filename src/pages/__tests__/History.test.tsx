@@ -6,6 +6,7 @@ import { I18nProvider } from "~/i18n";
 import { ja } from "~/i18n/dictionaries/ja";
 import { parseError } from "~/lib/errors";
 import { toast } from "~/lib/toast";
+import { openTab } from "~/test/helpers";
 import type { HistoryEntry } from "~/types";
 import type { AppError } from "~/types/errors";
 import History from "../History";
@@ -21,6 +22,8 @@ const { SOURCE_ID, OTHER_ID, fakes } = vi.hoisted(() => ({
     setSelectedEntry: (_entry: HistoryEntry | null) => {},
     setError: (_error: AppError | null) => {},
     renameEntry: vi.fn(() => Promise.resolve(true)),
+    updateSegment: vi.fn(() => Promise.resolve(true)),
+    deleteAudio: vi.fn(() => Promise.resolve(true)),
   },
 }));
 
@@ -50,6 +53,8 @@ vi.mock("~/primitives/createHistory", async () => {
     selectedIds: selection,
     deleteEntries: fakes.deleteEntries,
     renameEntry: fakes.renameEntry,
+    updateSegment: fakes.updateSegment,
+    deleteAudio: fakes.deleteAudio,
     clearError: () => setError(null),
   };
   return {
@@ -131,7 +136,7 @@ describe("History selection delete", () => {
   });
 });
 
-describe("History detail rename", () => {
+describe("History detail failures", () => {
   const entry: HistoryEntry = {
     id: OTHER_ID,
     fileName: "meeting.wav",
@@ -164,19 +169,83 @@ describe("History detail rename", () => {
     fireEvent.keyDown(input, { key: "Enter" });
   }
 
-  it("tells the user over the open sheet when the rename failed", async () => {
-    fakes.renameEntry.mockImplementationOnce(async () => {
-      fakes.setError(parseError("Database error: disk full"));
-      return false;
-    });
+  async function failWithError() {
+    fakes.setError(parseError("Database error: disk full"));
+    return false;
+  }
 
-    await renameTo("議事録");
-
+  /** In a toast over the open sheet, and not again in the panel behind it. */
+  async function expectErrorShownOnce() {
     await vi.waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(ja.errors.unknownError),
     );
-    // Not a second time in the panel behind the sheet.
     expect(screen.queryByText(ja.errors.unknownError)).not.toBeInTheDocument();
+  }
+
+  async function openAndConfirm(name: string) {
+    fireEvent.click(await screen.findByRole("button", { name }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: ja.common.delete }),
+    );
+  }
+
+  it("reports a failed rename once", async () => {
+    fakes.renameEntry.mockImplementationOnce(failWithError);
+
+    await renameTo("議事録");
+
+    await expectErrorShownOnce();
+  });
+
+  it("reports a failed delete once", async () => {
+    fakes.deleteEntries.mockImplementationOnce(failWithError);
+    renderHistory();
+    fakes.setSelectedEntry(entry);
+
+    await openAndConfirm(ja.history.deleteEntry);
+
+    await expectErrorShownOnce();
+  });
+
+  it("reports a failed segment edit once", async () => {
+    fakes.updateSegment.mockImplementationOnce(failWithError);
+    renderHistory();
+    fakes.setSelectedEntry({
+      ...entry,
+      segments: [{ start: 0, end: 1000, text: "本日の議題です。" }],
+    });
+    await screen.findByRole("tab", { name: ja.result.timelineTab });
+    openTab(ja.result.timelineTab);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: ja.result.editSegment }),
+    );
+    const input = screen.getByDisplayValue("本日の議題です。");
+    fireEvent.input(input, { target: { value: "本日の議題" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await expectErrorShownOnce();
+  });
+
+  it("reports a failed audio delete once", async () => {
+    fakes.deleteAudio.mockImplementationOnce(failWithError);
+    renderHistory();
+    fakes.setSelectedEntry({ ...entry, audioPath: "/audio/meeting.wav" });
+
+    await openAndConfirm(ja.history.deleteAudio);
+
+    await expectErrorShownOnce();
+  });
+
+  it("confirms a deleted audio file", async () => {
+    renderHistory();
+    fakes.setSelectedEntry({ ...entry, audioPath: "/audio/meeting.wav" });
+
+    await openAndConfirm(ja.history.deleteAudio);
+
+    await vi.waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(ja.history.audioDeletedToast),
+    );
   });
 
   it("ignores an earlier error when the rename worked", async () => {
