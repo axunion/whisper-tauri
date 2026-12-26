@@ -50,6 +50,7 @@ vi.mock("~/primitives/createHistory", async () => {
     selectedIds: selection,
     deleteEntries: fakes.deleteEntries,
     renameEntry: fakes.renameEntry,
+    clearError: () => setError(null),
   };
   return {
     createHistory: () =>
@@ -174,6 +175,8 @@ describe("History detail rename", () => {
     await vi.waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(ja.errors.unknownError),
     );
+    // Not a second time in the panel behind the sheet.
+    expect(screen.queryByText(ja.errors.unknownError)).not.toBeInTheDocument();
   });
 
   it("ignores an earlier error when the rename worked", async () => {

@@ -224,9 +224,12 @@ export default function History() {
                       entry={entry()}
                       onRename={async (id, name) => {
                         const renamed = await history.renameEntry(id, name);
-                        // The error panel is behind the open sheet.
                         const err = history.error();
-                        if (!renamed && err) toast.error(t(err.messageKey));
+                        if (renamed || !err) return;
+                        // The error panel is behind the open sheet. Cleared
+                        // so that closing the sheet doesn't show it again.
+                        toast.error(t(err.messageKey));
+                        history.clearError();
                       }}
                       canDelete={
                         currentOp() === null &&
