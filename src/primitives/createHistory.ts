@@ -178,7 +178,7 @@ export function createHistory() {
     }
   }
 
-  async function renameEntry(id: string, fileName: string): Promise<void> {
+  async function renameEntry(id: string, fileName: string): Promise<boolean> {
     try {
       await commands.historyRename(id, fileName);
       // Update selectedEntry if it matches
@@ -195,8 +195,10 @@ export function createHistory() {
       if (filter().sortBy === "fileName" || isSearching()) {
         await fetchFirstPage();
       }
+      return true;
     } catch (e) {
       setError(parseError(e));
+      return false;
     }
   }
 

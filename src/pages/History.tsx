@@ -41,6 +41,17 @@ export default function History() {
     }
   });
 
+  /**
+   * The error panel is behind the open sheet, so a failure there is shown as a
+   * toast. Cleared so that closing the sheet doesn't show it again.
+   */
+  function toastSheetError(): void {
+    const err = history.error();
+    if (!err) return;
+    toast.error(t(err.messageKey));
+    history.clearError();
+  }
+
   function attemptClose(): void {
     if (currentOp() !== null) {
       setShowCloseDialog(true);
@@ -222,7 +233,11 @@ export default function History() {
                   {(entry) => (
                     <HistoryDetail
                       entry={entry()}
-                      onRename={history.renameEntry}
+                      onRename={async (id, name) => {
+                        if (!(await history.renameEntry(id, name))) {
+                          toastSheetError();
+                        }
+                      }}
                       canDelete={
                         currentOp() === null &&
                         job.audioSourceId() !== entry().id
@@ -233,9 +248,7 @@ export default function History() {
                           history.clearSelectedEntry();
                           return;
                         }
-                        // The error panel is behind the open sheet.
-                        const err = history.error();
-                        if (err) toast.error(t(err.messageKey));
+                        toastSheetError();
                       }}
                       onEditSegment={async (id, index, text) => {
                         const saved = await history.updateSegment(
@@ -243,9 +256,7 @@ export default function History() {
                           index,
                           text,
                         );
-                        // The error panel is behind the open sheet.
-                        const err = history.error();
-                        if (!saved && err) toast.error(t(err.messageKey));
+                        if (!saved) toastSheetError();
                         return saved;
                       }}
                       canRetranscribe={currentOp() === null && !job.isRunning()}
@@ -262,14 +273,13 @@ export default function History() {
                           },
                         });
                       }}
-                      onDeleteAudio={(id) =>
-                        runWithToast({
-                          action: () => history.deleteAudio(id),
-                          successKey: "history.audioDeletedToast",
-                          error: history.error,
-                          t,
-                        })
-                      }
+                      onDeleteAudio={async (id) => {
+                        if (await history.deleteAudio(id)) {
+                          toast.success(t("history.audioDeletedToast"));
+                          return;
+                        }
+                        toastSheetError();
+                      }}
                       onProcessingChange={(op, cancel) => {
                         setCurrentOp(op);
                         setCancelFn(() => cancel);

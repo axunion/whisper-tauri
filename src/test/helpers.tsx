@@ -19,6 +19,19 @@ export function renderWithRouter(ui: () => JSX.Element, locale: Locale = "ja") {
   ));
 }
 
+/** Picks a dropdown menu item the way a mouse does; Kobalte acts on pointer events. */
+export async function chooseMenuItem(
+  menu: string,
+  item: string,
+): Promise<void> {
+  const mouse = { button: 0, pointerType: "mouse" };
+  fireEvent.pointerDown(screen.getByRole("button", { name: menu }), mouse);
+  fireEvent.pointerUp(
+    await screen.findByRole("menuitem", { name: item }),
+    mouse,
+  );
+}
+
 /** Switches tabs the way a mouse does; Kobalte selects on mousedown. */
 export function openTab(name: string): void {
   const tab = screen.getByRole("tab", { name });

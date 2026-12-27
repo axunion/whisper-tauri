@@ -22,6 +22,7 @@ import {
   TranscriptionResult,
 } from "~/components/transcription";
 import { Card, CardContent } from "~/components/ui/Card";
+import { IconButton } from "~/components/ui/IconButton";
 import { Progress } from "~/components/ui/Progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/Tabs";
 import { useI18n } from "~/i18n";
@@ -37,6 +38,10 @@ import {
   createTranscriptionJob,
 } from "~/primitives/createTranscriptionJob";
 import { createWhisper } from "~/primitives/createWhisper";
+
+// Shared by every step of a run so the card doesn't resize between them; taller
+// where the options bar puts its button on a second row.
+const STAGE = "flex h-107 flex-col @min-[40rem]:h-93";
 
 export default function Transcription() {
   const { t } = useI18n();
@@ -213,13 +218,13 @@ export default function Transcription() {
       >
         <CardContent
           class={cn(
-            "pt-6",
+            "@container pt-6",
             viewState() === "result" && "flex min-h-0 flex-1 flex-col",
           )}
         >
           <Switch>
             <Match when={viewState() === "input"}>
-              <div class="flex h-93 flex-col">
+              <div class={STAGE}>
                 <Tabs
                   value={activeTab()}
                   onChange={activateTab}
@@ -261,9 +266,8 @@ export default function Transcription() {
                                 <span class="min-w-0 flex-1 truncate">
                                   {file.name}
                                 </span>
-                                <button
-                                  type="button"
-                                  class="shrink-0 rounded-sm p-1 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                <IconButton
+                                  class="-my-0.5 rounded-sm hover:text-error-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   aria-label={t(
                                     "transcription.removeQueuedFile",
                                     { name: file.name },
@@ -271,7 +275,7 @@ export default function Transcription() {
                                   onClick={() => job.removeQueued(file.path)}
                                 >
                                   <FiX class="size-3" aria-hidden="true" />
-                                </button>
+                                </IconButton>
                               </li>
                             )}
                           </For>
@@ -336,7 +340,7 @@ export default function Transcription() {
             </Match>
 
             <Match when={viewState() === "converting"}>
-              <div class="flex h-93 flex-col justify-center space-y-6">
+              <div class={cn(STAGE, "justify-center space-y-6")}>
                 <Show when={whisper.file()}>
                   {(file) => (
                     <p class="text-center text-sm text-muted-foreground">
@@ -352,7 +356,7 @@ export default function Transcription() {
             </Match>
 
             <Match when={viewState() === "processing"}>
-              <div class="flex h-93 flex-col justify-center space-y-6">
+              <div class={cn(STAGE, "justify-center space-y-6")}>
                 <Show when={whisper.file()}>
                   {(file) => (
                     <p class="text-center text-sm text-muted-foreground">

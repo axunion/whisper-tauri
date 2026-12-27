@@ -49,18 +49,18 @@ const RecordingPanel: Component<RecordingPanelProps> = (props) => {
 
   async function handleSaveWav() {
     if (!props.tempFilePath) return;
-    const savePath = await save({
-      title: t("dialog.saveWavTitle"),
-      defaultPath: "recording.wav",
-      filters: [{ name: t("dialog.wavFilter"), extensions: ["wav"] }],
-    });
-    if (savePath) {
-      try {
-        await copyFile(props.tempFilePath, savePath);
-        toast.success(t("result.savedToast"));
-      } catch {
-        toast.error(t("result.saveFailedToast"));
-      }
+    try {
+      const savePath = await save({
+        title: t("dialog.saveWavTitle"),
+        defaultPath: "recording.wav",
+        filters: [{ name: t("dialog.wavFilter"), extensions: ["wav"] }],
+      });
+      if (!savePath) return;
+      await copyFile(props.tempFilePath, savePath);
+      toast.success(t("result.savedToast"));
+    } catch (e) {
+      console.error("Failed to save the recording:", e);
+      toast.error(t("result.saveFailedToast"));
     }
   }
 

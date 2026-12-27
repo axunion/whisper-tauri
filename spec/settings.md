@@ -7,7 +7,7 @@
 - `app_settings`: フロントの設定オブジェクト。欠けたキーは `DEFAULT_SETTINGS` で補う (`src/primitives/createSettings.ts`)
 - `notion*`: Rust 側が直接読み書きするフラットな文字列キー
 
-選択中のモデルも保存する。そのモデルが未ダウンロードなら、Whisper はダウンロード済みの先頭に切り替え、LLM は未選択のままにする。
+選択中のモデルも保存する。そのモデルが未ダウンロードなら、Whisper も LLM もダウンロード済みの先頭を選ぶ。
 
 ## ダウンロード元の差し替え (mirrors.json)
 

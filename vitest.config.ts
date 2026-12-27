@@ -29,6 +29,9 @@ export default defineConfig({
     // under UTC, misreading a stored UTC timestamp as local time is a no-op and
     // the regression would pass unnoticed.
     env: { TZ: "Asia/Tokyo" },
+    // Vitest blanks stylesheets, `?raw` imports included; `themeContrast.test.ts`
+    // reads the colours out of this one.
+    css: { include: [/index\.css\?raw$/] },
     setupFiles: ["./src/test/setup.ts"],
     deps: {
       optimizer: {

@@ -15,6 +15,7 @@ import { VadBadge } from "~/components/history/VadBadge";
 import { ResultViewer } from "~/components/transcription/ResultViewer";
 import { Button } from "~/components/ui/Button";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
+import { IconButton } from "~/components/ui/IconButton";
 import { useI18n } from "~/i18n";
 import { formatDate, formatDuration } from "~/lib/format";
 import type { AiOperation } from "~/primitives/createAiSession";
@@ -110,7 +111,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
           <Button
             variant="ghost"
             size="icon"
-            class="size-8 hover:text-destructive"
+            class="size-8 hover:text-error-foreground"
             aria-label={t("history.deleteAudio")}
             title={t("history.deleteAudio")}
             disabled={!props.canDelete}
@@ -134,7 +135,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
   });
 
   const metadataJSX = () => (
-    <span class="inline-flex items-center gap-3 text-xs text-muted-foreground">
+    <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
       <span class="inline-flex items-center gap-1">
         <FiCalendar class="size-3" />
         {formatDate(props.entry.createdAt, locale())}
@@ -154,7 +155,7 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
   return (
     <div class="flex flex-1 flex-col gap-2 overflow-hidden">
       {/* Title: fixed-height row, flex-1 container keeps icon position stable */}
-      <div class="group/title flex h-8 items-center gap-1.5">
+      <div class="group/title flex h-8 items-center gap-1">
         <div class="min-w-0 flex-1">
           <Show
             when={!title.isEditing()}
@@ -184,9 +185,8 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
         <Show
           when={isSuggestion() && title.isEditing()}
           fallback={
-            <button
-              type="button"
-              class="shrink-0 text-muted-foreground transition-opacity"
+            <IconButton
+              class="text-muted-foreground transition-opacity"
               classList={{
                 "opacity-0 group-hover/title:opacity-100 focus-visible:opacity-100":
                   !title.isEditing(),
@@ -208,25 +208,23 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
               >
                 <FiCheck class="size-3.5" aria-hidden="true" />
               </Show>
-            </button>
+            </IconButton>
           }
         >
-          <button
-            type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+          <IconButton
+            class="text-muted-foreground hover:text-foreground"
             aria-label={t("common.confirm")}
             onClick={title.confirm}
           >
             <FiCheck class="size-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+          </IconButton>
+          <IconButton
+            class="text-muted-foreground hover:text-foreground"
             aria-label={t("common.cancel")}
             onClick={cancelEditing}
           >
             <FiX class="size-3.5" aria-hidden="true" />
-          </button>
+          </IconButton>
         </Show>
         <Show when={!title.isEditing()}>
           <ConfirmDialog
@@ -241,16 +239,15 @@ const HistoryDetail: Component<HistoryDetailProps> = (props) => {
             onConfirm={() => props.onDelete(props.entry.id)}
           >
             {(openDialog) => (
-              <button
-                type="button"
-                class="shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 disabled:pointer-events-none group-hover/title:opacity-100 group-hover/title:disabled:opacity-40"
+              <IconButton
+                class="text-muted-foreground opacity-0 transition-opacity hover:text-error-foreground focus-visible:opacity-100 disabled:pointer-events-none group-hover/title:opacity-100 group-hover/title:disabled:opacity-40"
                 aria-label={t("history.deleteEntry")}
                 title={t("history.deleteEntry")}
                 disabled={!props.canDelete}
                 onClick={openDialog}
               >
                 <FiTrash2 class="size-3.5" aria-hidden="true" />
-              </button>
+              </IconButton>
             )}
           </ConfirmDialog>
         </Show>

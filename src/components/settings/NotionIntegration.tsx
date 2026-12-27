@@ -253,7 +253,7 @@ export default function NotionIntegration() {
 
             <Show when={errorMessage()}>
               {(msg) => (
-                <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-error-foreground">
                   {msg()}
                 </div>
               )}

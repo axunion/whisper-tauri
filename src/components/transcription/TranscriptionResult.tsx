@@ -1,5 +1,6 @@
 import { FiCheck, FiX } from "solid-icons/fi";
 import { createSignal, Show } from "solid-js";
+import { IconButton } from "~/components/ui/IconButton";
 import { useI18n } from "~/i18n";
 import type { NotionMetaContext } from "~/lib/notion";
 import { createTitleEditor } from "~/primitives/createTitleEditor";
@@ -28,7 +29,7 @@ export function TranscriptionResult(props: TranscriptionResultProps) {
 
   return (
     <div class="flex min-h-0 flex-1 flex-col gap-2">
-      <div class="flex h-8 items-center gap-1.5">
+      <div class="flex h-8 items-center gap-1">
         <div class="min-w-0 flex-1">
           <Show
             when={title.isEditing()}
@@ -53,22 +54,20 @@ export function TranscriptionResult(props: TranscriptionResultProps) {
           </Show>
         </div>
         <Show when={title.isEditing()}>
-          <button
-            type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+          <IconButton
+            class="text-muted-foreground hover:text-foreground"
             aria-label={t("common.confirm")}
             onClick={title.confirm}
           >
             <FiCheck class="size-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="shrink-0 text-muted-foreground hover:text-foreground"
+          </IconButton>
+          <IconButton
+            class="text-muted-foreground hover:text-foreground"
             aria-label={t("common.cancel")}
             onClick={title.cancel}
           >
             <FiX class="size-3.5" aria-hidden="true" />
-          </button>
+          </IconButton>
         </Show>
       </div>
       <ResultViewer

@@ -71,6 +71,11 @@ function parseUtc(isoString: string): Date {
   return new Date(hasZone ? isoString : `${isoString}Z`);
 }
 
+/** The inverse of `parseUtc`: a date in the format history timestamps are stored in. */
+export function toStoredTimestamp(date: Date): string {
+  return date.toISOString().slice(0, 19);
+}
+
 /** Format ISO date string as localized date+time (e.g. "2024/01/15 14:30"). */
 export function formatDate(isoString: string, locale: string): string {
   return dateFormatter(locale, DATE_TIME_OPTIONS, "dateTime").format(

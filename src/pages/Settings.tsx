@@ -100,13 +100,16 @@ export default function Settings() {
           <SectionRow
             title={
               <>
-                {t("settings.vadEnabled")}
+                <label for="settings-vad" class="cursor-pointer">
+                  {t("settings.vadEnabled")}
+                </label>
                 <HelpHint term="vad" />
               </>
             }
             description={t("settings.vadDescription")}
             right={
               <Checkbox
+                inputId="settings-vad"
                 checked={settings.vadEnabled()}
                 onChange={(checked: boolean) => {
                   settings.update({ vadEnabled: checked });
@@ -118,10 +121,15 @@ export default function Settings() {
           <Separator />
 
           <SectionRow
-            title={t("settings.notifyOnComplete")}
+            title={
+              <label for="settings-notify" class="cursor-pointer">
+                {t("settings.notifyOnComplete")}
+              </label>
+            }
             description={t("settings.notifyOnCompleteDescription")}
             right={
               <Checkbox
+                inputId="settings-notify"
                 checked={settings.notifyOnComplete()}
                 onChange={(checked: boolean) => {
                   settings.update({ notifyOnComplete: checked });

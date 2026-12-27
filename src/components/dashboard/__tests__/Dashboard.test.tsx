@@ -1,7 +1,9 @@
 import { MemoryRouter, Route } from "@solidjs/router";
-import { screen } from "@solidjs/testing-library";
+import { fireEvent, screen } from "@solidjs/testing-library";
+import { open } from "@tauri-apps/plugin-dialog";
 import { describe, expect, it, vi } from "vitest";
 import { ja } from "~/i18n/dictionaries/ja";
+import { toast } from "~/lib/toast";
 import { renderWithI18n } from "~/test/helpers";
 import { Dashboard } from "../Dashboard";
 
@@ -12,6 +14,8 @@ vi.mock("@tauri-apps/api/core", () => ({
 vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: vi.fn(() => Promise.resolve(null)),
 }));
+
+vi.mock("~/lib/toast", () => ({ toast: { error: vi.fn() } }));
 
 function renderWithRouter() {
   return renderWithI18n(() => (
@@ -35,5 +39,16 @@ describe("Dashboard", () => {
     expect(
       screen.queryByText(ja.dashboard.recentActivity),
     ).not.toBeInTheDocument();
+  });
+
+  it("tells the user when the file dialog could not be opened", async () => {
+    vi.mocked(open).mockRejectedValueOnce("dialog.open not allowed");
+    renderWithRouter();
+
+    fireEvent.click(screen.getByText(ja.dashboard.quickActionFile));
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(ja.dialog.openFailedToast),
+    );
   });
 });

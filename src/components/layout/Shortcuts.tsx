@@ -1,8 +1,8 @@
 import { useLocation, useNavigate } from "@solidjs/router";
-import { open } from "@tauri-apps/plugin-dialog";
 import { onCleanup, onMount } from "solid-js";
 import { useI18n } from "~/i18n";
-import { AUDIO_EXTENSIONS, HISTORY_SEARCH_ID } from "~/lib/constants";
+import { HISTORY_SEARCH_ID } from "~/lib/constants";
+import { pickAudio } from "~/lib/pickAudio";
 import { createRecording } from "~/primitives/createRecording";
 import { createTranscriptionJob } from "~/primitives/createTranscriptionJob";
 
@@ -33,13 +33,7 @@ export function Shortcuts() {
     // The same limits as dropping files: not into a recording in progress,
     // and not over a result the user has not finished with.
     if (recording.isRecording() || job.phase() === "done") return;
-    const paths = await open({
-      multiple: true,
-      title: t("dialog.openAudioTitle"),
-      filters: [
-        { name: t("dialog.audioFilter"), extensions: AUDIO_EXTENSIONS },
-      ],
-    });
+    const paths = await pickAudio(true, t);
     if (paths && paths.length > 0) {
       navigate("/transcription", { state: { filePaths: paths } });
     }
@@ -59,7 +53,7 @@ export function Shortcuts() {
     const key = e.key.toLowerCase();
     if (key === "o") {
       e.preventDefault();
-      openFiles().catch(console.error);
+      void openFiles();
     } else if (key === "f") {
       e.preventDefault();
       searchHistory();

@@ -86,6 +86,7 @@ Releases are published to the [GitHub Releases page](../../releases). Builds are
 pnpm install            # Install frontend dependencies
 pnpm tauri dev          # Start the dev server (hot reload for both Rust and TS)
 pnpm tauri build        # Production build
+pnpm dev:mock           # UI only, in a browser, with a fake backend (options: src/mock/main.ts)
 
 pnpm test:run           # Frontend tests (single run)
 pnpm check              # Biome (lint + format) + tsc --noEmit
